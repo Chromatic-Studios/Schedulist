@@ -1,0 +1,485 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schedulist</title><style>
+:root{--c-bg1:#12151D;--c-bg2:#191D28;--c-card:#1C212C;--c-border:rgba(237,239,244,.1);--c-text:#EDEFF4;--c-text-dim:#8891A3;--c-accent:#E8A33D;--c-accent2:#4FD1C5;--c-progress-track:rgba(237,239,244,.1);--radius:4px;--font-display:ui-monospace,monospace;--font-label:-apple-system,'Segoe UI',Roboto,sans-serif;--bg-angle:165deg}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;min-height:100vh;font-family:var(--font-label);color:var(--c-text);background:var(--c-bg1);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.bg-gradient{background:linear-gradient(var(--bg-angle),var(--c-bg1),var(--c-bg2))}
+#bgImageLayer{position:fixed;inset:0;z-index:0;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity .6s;pointer-events:none}
+#bgDimLayer{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}
+#particleCanvasWrap{position:fixed;inset:0;z-index:2;pointer-events:none}#particleCanvas{display:block}
+.app{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;padding:clamp(16px,3vw,40px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(24px,4vw,48px)}
+.brand{display:flex;align-items:baseline;gap:10px}.brand-mark{font-family:var(--font-display);font-size:15px;letter-spacing:.08em;color:var(--c-accent);border:1px solid var(--c-border);border-radius:var(--radius);padding:3px 8px}
+.brand-name{font-size:15px;color:var(--c-text-dim)}
+.clock-block{text-align:right}.clock-time{font-family:var(--font-display);font-size:clamp(18px,2.4vw,26px);font-variant-numeric:tabular-nums}.clock-date{font-size:12.5px;color:var(--c-text-dim);margin-top:2px}
+.topbar-actions{display:flex;gap:8px}
+.icon-btn{background:transparent;border:1px solid var(--c-border);color:var(--c-text-dim);width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+.icon-btn:hover{color:var(--c-text);border-color:var(--c-accent)}.icon-btn svg{width:17px;height:17px}
+.board{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3vw,30px);text-align:center}
+.state-strip{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:12.5px;letter-spacing:.14em;color:var(--c-accent)}
+.state-strip::before,.state-strip::after{content:'';width:26px;height:1px;background:var(--c-border)}
+.period-name{font-size:clamp(20px,3.4vw,34px);font-weight:600;letter-spacing:-.01em;max-width:900px;line-height:1.2}.period-name .dim{color:var(--c-text-dim);font-weight:400}
+.pnote{display:block;font-size:.45em;font-weight:400;color:var(--c-text-dim);margin-top:6px}
+.countdown-wrap{position:relative;display:inline-block;perspective:700px}
+.countdown{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:clamp(64px,14vw,160px);font-weight:700;line-height:1;letter-spacing:-.01em}
+.countdown .unit{font-size:.32em;color:var(--c-text-dim);margin-left:10px;letter-spacing:.06em}
+.countdown.tick-squash{animation:sq .28s ease}@keyframes sq{0%{transform:scaleY(1)}45%{transform:scaleY(.28);opacity:.55}100%{transform:scaleY(1);opacity:1}}
+.countdown.tick-roll-out{animation:ro .15s cubic-bezier(.4,0,.7,.4) forwards;transform-origin:50% 100%}
+.countdown.tick-roll-in{animation:ri .2s cubic-bezier(.2,.7,.3,1) forwards;transform-origin:50% 0}
+@keyframes ro{to{transform:rotateX(-95deg);opacity:.1}}@keyframes ri{from{transform:rotateX(95deg);opacity:.1}to{transform:rotateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.tick-squash,.tick-roll-out,.tick-roll-in{animation:none!important}}
+.progress-track{width:min(560px,80vw);height:3px;background:var(--c-progress-track);border-radius:2px;overflow:hidden}.progress-fill{height:100%;background:var(--c-accent);width:0;transition:width 1s linear}
+.up-next{display:flex;gap:10px;color:var(--c-text-dim);font-size:14px}.up-next .label{font-family:var(--font-display);font-size:11px;letter-spacing:.1em;color:var(--c-accent2)}.up-next .name{color:var(--c-text)}
+.today-strip{margin-top:clamp(24px,4vw,40px);border-top:1px solid var(--c-border);padding-top:14px}
+.today-strip-label{font-family:var(--font-display);font-size:11px;letter-spacing:.12em;color:var(--c-text-dim);margin-bottom:10px}
+.today-rows{max-height:220px;overflow-y:auto}
+.today-row{display:grid;grid-template-columns:110px 1fr auto;gap:14px;padding:7px 8px;border-radius:var(--radius);font-size:13.5px;color:var(--c-text-dim);border-left:3px solid transparent}
+.today-row .t{font-family:var(--font-display)}.today-row .n{color:var(--c-text)}.today-row.current{background:rgba(232,163,61,.08)}.today-row.current .t{color:var(--c-accent)}.today-row.done{opacity:.45}
+.modal-backdrop{position:fixed;inset:0;background:rgba(6,7,10,.6);backdrop-filter:blur(3px);z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.18s}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.modal{background:var(--c-card);border:1px solid var(--c-border);border-radius:calc(var(--radius) + 4px);width:min(520px,100%);max-height:86vh;overflow-y:auto;padding:22px}
+.modal h2{margin:0 0 4px;font-size:17px}.modal .sub{color:var(--c-text-dim);font-size:13px;margin:0 0 20px}.modal-close{float:right}
+.section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--c-border)}.section:last-of-type{border:0;margin:0;padding:0}
+.section h3{font-size:12px;letter-spacing:.08em;color:var(--c-text-dim);margin:0 0 12px;font-family:var(--font-display);font-weight:500}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.row .label{font-size:14px}.hint{font-size:12px;color:var(--c-text-dim)}
+.btn{font:13.5px var(--font-label);padding:8px 14px;border-radius:var(--radius);border:1px solid var(--c-border);background:transparent;color:var(--c-text);cursor:pointer;transition:.15s}.btn:hover{border-color:var(--c-accent)}
+.btn.primary{background:var(--c-accent);color:#14171F;border-color:var(--c-accent);font-weight:600}.btn.small{padding:6px 10px;font-size:12.5px}.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.file-btn{position:relative;overflow:hidden}.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.switch{position:relative;width:40px;height:22px;flex-shrink:0}.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--c-border);border-radius:22px;cursor:pointer;transition:.15s}.slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:var(--c-text);border-radius:50%;transition:.15s}
+.switch input:checked+.slider{background:var(--c-accent)}.switch input:checked+.slider::before{transform:translateX(18px);background:#14171F}
+select,input[type=text],input[type=date],input[type=time]{font-family:var(--font-label);background:var(--c-bg1);color:var(--c-text);border:1px solid var(--c-border);border-radius:var(--radius);padding:7px 9px;font-size:13.5px}
+.preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.preset-swatch{border:1px solid var(--c-border);border-radius:var(--radius);padding:10px;cursor:pointer;text-align:left;background:none;color:var(--c-text)}
+.preset-swatch.active{border-color:var(--c-accent)}.preset-dots{display:flex;gap:4px;margin-bottom:8px}.preset-dots span{width:12px;height:12px;border-radius:3px}.pname{font-size:12.5px}
+.status-msg{font-size:12.5px;color:var(--c-accent2);margin-top:8px;min-height:16px}.status-msg.err{color:#FF7A7A}
+.kiosk .topbar,.kiosk .today-strip{display:none}
+:focus-visible{outline:2px solid var(--c-accent2);outline-offset:2px}
+@media(max-width:560px){.today-row{grid-template-columns:90px 1fr}.today-row .k,.clock-date,.brand-name{display:none}}
+/* schedule editor */
+.ed-backdrop{position:fixed;inset:0;z-index:20;background:rgba(6,7,10,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,28px)}
+.ed{background:var(--c-card);border:1px solid var(--c-border);border-radius:calc(var(--radius) + 6px);width:min(1000px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.ed-head{display:flex;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--c-border)}
+.ed-name{flex:1;min-width:0;font:600 19px var(--font-label);background:transparent;border:0;border-bottom:1px solid transparent;color:var(--c-text);padding:4px 0}.ed-name:focus{outline:0;border-color:var(--c-accent)}
+.ed-body{overflow-y:auto;padding:16px 20px 22px;display:flex;flex-direction:column;gap:14px}
+.ed-h{font-family:var(--font-display);font-size:11px;letter-spacing:.12em;color:var(--c-text-dim)}
+.ed-tl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.ed-tl{position:relative;height:56px;border:1px solid var(--c-border);border-radius:var(--radius);background:var(--c-bg1);overflow:hidden}
+.ed-tick{position:absolute;bottom:2px;font:10px var(--font-display);color:var(--c-text-dim);border-left:1px solid var(--c-border);padding-left:3px;height:100%;display:flex;align-items:flex-end}
+.ed-blk{position:absolute;top:8px;height:28px;background:color-mix(in srgb,var(--pc) 28%,transparent);border:1px solid var(--pc);border-radius:3px;overflow:hidden;font-size:11px;padding:6px;white-space:nowrap}.ed-blk.brk{background:transparent;border-style:dashed}
+.ed-warn{color:#FFB070;font-size:12.5px;display:flex;flex-direction:column;gap:3px}.ed-warn:empty{display:none}
+.ed-tools,.ed-r1,.ed-r2,.ed-skip-row,.ed-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ed-list{display:flex;flex-direction:column;gap:10px}
+.ed-card{border:1px solid var(--c-border);border-left:4px solid var(--pc);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column;gap:10px;background:rgba(127,127,127,.04)}.ed-card:focus-within{border-color:var(--c-accent);border-left-color:var(--pc)}
+.ed-in{font:13.5px var(--font-label);background:var(--c-bg1);color:var(--c-text);border:1px solid var(--c-border);border-radius:var(--radius);padding:7px 9px;min-width:0}.ed-in.grow{flex:1;min-width:140px}.ed-in:focus{outline:0;border-color:var(--c-accent)}
+.ed-days{display:flex;gap:3px}.ed-day{width:28px;height:28px;border-radius:50%;border:1px solid var(--c-border);background:transparent;color:var(--c-text-dim);font-size:11.5px;cursor:pointer}.ed-tl-top .ed-day{width:auto;padding:0 9px;border-radius:14px}
+.ed-day.on{background:var(--c-accent);border-color:var(--c-accent);color:#14171F;font-weight:600}
+.ed-sws{display:flex;gap:4px;align-items:center}.ed-sw{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;font-size:10px;color:var(--c-text-dim)}.ed-sw.none{background:transparent;border:1px dashed var(--c-border)}.ed-sw.on{border-color:var(--c-text)}
+.ed-cp{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}.ed-acts{display:flex;gap:4px;margin-left:auto}.ed-acts .icon-btn{width:30px;height:30px}
+.ed-skip{display:flex;flex-direction:column;gap:8px}.ed-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--c-border);border-radius:14px;padding:3px 6px 3px 10px;font-size:12.5px}.ed-chip button{background:none;border:0;color:var(--c-text-dim);cursor:pointer}
+.ed-muted,.ed-empty{color:var(--c-text-dim);font-size:13px}.ed-empty{padding:18px;text-align:center;border:1px dashed var(--c-border);border-radius:var(--radius)}
+
+</style></head>
+<body class="bg-gradient">
+<div id="bgImageLayer"></div><div id="bgDimLayer"></div><div id="particleCanvasWrap"><canvas id="particleCanvas"></canvas></div>
+<div class="app">
+ <div class="topbar">
+  <div class="brand"><span class="brand-mark">SL</span><span class="brand-name">Schedulist</span></div>
+  <div class="topbar-actions">
+   <button class="icon-btn" id="editorBtn" title="Edit schedule (e)" aria-label="Edit schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+   <button class="icon-btn" id="fullscreenBtn" title="Fullscreen (f)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+   <button class="icon-btn" id="settingsBtn" title="Settings (s)" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+  </div>
+  <div class="clock-block"><div class="clock-time" id="clockTime">--:--:--</div><div class="clock-date" id="clockDate"></div></div>
+ </div>
+ <div class="board">
+  <div class="state-strip" id="stateStrip">LOADING</div><div class="period-name" id="periodName">—</div>
+  <div class="countdown-wrap"><div class="countdown" id="countdown">--:--</div></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="up-next" id="upNext" style="visibility:hidden"><span class="label">NEXT</span><span class="name"></span></div>
+ </div>
+ <div class="today-strip"><div class="today-strip-label">TODAY — <span id="scheduleName"></span></div><div class="today-rows" id="todayRows"></div></div>
+</div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true">
+ <button class="icon-btn modal-close" id="closeModalBtn" aria-label="Close">✕</button><h2>Settings</h2><p class="sub">Your schedule and theme stay in this browser only.</p>
+ <div class="section"><h3>SCHEDULE</h3><div class="row"><span class="label">Current</span><span class="hint" id="scheduleStatus"></span></div>
+  <div class="btn-row"><button class="btn primary small" id="editScheduleBtn">Edit schedule</button><button class="btn file-btn small">Upload schedule.json<input type="file" id="scheduleFile" accept=".json"></button><button class="btn small" id="loadSampleScheduleBtn">Load sample</button><button class="btn small" id="downloadScheduleBtn">Download</button></div><div class="status-msg" id="scheduleMsg"></div></div>
+ <div class="section"><h3>THEME</h3><div class="preset-grid" id="presetGrid"></div>
+  <div class="btn-row" style="margin-top:10px"><button class="btn file-btn small">Upload theme.json<input type="file" id="themeFile" accept=".json"></button><button class="btn small" id="openBuilderBtn">Open Theme Builder ↗</button></div><div class="status-msg" id="themeMsg"></div></div>
+ <div class="section"><h3>DISPLAY</h3>
+  <div class="row"><span class="label">Particles</span><label class="switch"><input type="checkbox" id="toggleParticles"><span class="slider"></span></label></div>
+  <div class="row"><span class="label">Tick sound</span><label class="switch"><input type="checkbox" id="toggleTick"><span class="slider"></span></label></div>
+  <div class="row"><span class="label">Class-change sound</span><label class="switch"><input type="checkbox" id="toggleChime"><span class="slider"></span></label></div>
+  <div class="row"><span class="label">Notifications</span><button class="btn small" id="notifBtn">Enable</button></div>
+  <div class="row"><span class="label">Countdown format</span><select id="formatSel"><option value="clock">1:23 clock</option><option value="minutes">Minutes only</option><option value="words">12 min 30 sec</option></select></div>
+  <div class="row"><span class="label">12-hour clock</span><label class="switch"><input type="checkbox" id="toggle12h"><span class="slider"></span></label></div>
+  <div class="row"><span class="label">Background music</span><button class="btn small" id="musicBtn" disabled>No music in theme</button></div></div>
+ <div class="section"><h3>THIS DEVICE</h3><div class="row"><span class="label">Remember schedule &amp; theme</span><label class="switch"><input type="checkbox" id="togglePersist" checked><span class="slider"></span></label></div></div>
+</div></div>
+<audio id="musicAudio" loop></audio>
+<script>window.__BUILDER_HTML="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Schedulist — Theme Builder<\/title>\n<style>:root{--c-bg1:#12151D;--c-bg2:#191D28;--c-card:#1C212C;--c-border:rgba(237,239,244,.1);--c-text:#EDEFF4;--c-text-dim:#8891A3;--c-accent:#E8A33D;--c-accent2:#4FD1C5;--c-progress-track:rgba(237,239,244,.1);--radius:4px;--font-display:ui-monospace,monospace;--font-label:-apple-system,'Segoe UI',Roboto,sans-serif;--bg-angle:165deg}\n*{box-sizing:border-box}html,body{height:100%}\nbody{margin:0;min-height:100vh;font-family:var(--font-label);color:var(--c-text);background:var(--c-bg1);overflow-x:hidden;-webkit-font-smoothing:antialiased}\nbody.bg-gradient{background:linear-gradient(var(--bg-angle),var(--c-bg1),var(--c-bg2))}\n#bgImageLayer{position:fixed;inset:0;z-index:0;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity .6s;pointer-events:none}\n#bgDimLayer{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}\n#particleCanvasWrap{position:fixed;inset:0;z-index:2;pointer-events:none}#particleCanvas{display:block}\n.app{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;padding:clamp(16px,3vw,40px)}\n.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(24px,4vw,48px)}\n.brand{display:flex;align-items:baseline;gap:10px}.brand-mark{font-family:var(--font-display);font-size:15px;letter-spacing:.08em;color:var(--c-accent);border:1px solid var(--c-border);border-radius:var(--radius);padding:3px 8px}\n.brand-name{font-size:15px;color:var(--c-text-dim)}\n.clock-block{text-align:right}.clock-time{font-family:var(--font-display);font-size:clamp(18px,2.4vw,26px);font-variant-numeric:tabular-nums}.clock-date{font-size:12.5px;color:var(--c-text-dim);margin-top:2px}\n.topbar-actions{display:flex;gap:8px}\n.icon-btn{background:transparent;border:1px solid var(--c-border);color:var(--c-text-dim);width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}\n.icon-btn:hover{color:var(--c-text);border-color:var(--c-accent)}.icon-btn svg{width:17px;height:17px}\n.board{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3vw,30px);text-align:center}\n.state-strip{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:12.5px;letter-spacing:.14em;color:var(--c-accent)}\n.state-strip::before,.state-strip::after{content:'';width:26px;height:1px;background:var(--c-border)}\n.period-name{font-size:clamp(20px,3.4vw,34px);font-weight:600;letter-spacing:-.01em;max-width:900px;line-height:1.2}.period-name .dim{color:var(--c-text-dim);font-weight:400}\n.pnote{display:block;font-size:.45em;font-weight:400;color:var(--c-text-dim);margin-top:6px}\n.countdown-wrap{position:relative;display:inline-block;perspective:700px}\n.countdown{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:clamp(64px,14vw,160px);font-weight:700;line-height:1;letter-spacing:-.01em}\n.countdown .unit{font-size:.32em;color:var(--c-text-dim);margin-left:10px;letter-spacing:.06em}\n.countdown.tick-squash{animation:sq .28s ease}@keyframes sq{0%{transform:scaleY(1)}45%{transform:scaleY(.28);opacity:.55}100%{transform:scaleY(1);opacity:1}}\n.countdown.tick-roll-out{animation:ro .15s cubic-bezier(.4,0,.7,.4) forwards;transform-origin:50% 100%}\n.countdown.tick-roll-in{animation:ri .2s cubic-bezier(.2,.7,.3,1) forwards;transform-origin:50% 0}\n@keyframes ro{to{transform:rotateX(-95deg);opacity:.1}}@keyframes ri{from{transform:rotateX(95deg);opacity:.1}to{transform:rotateX(0);opacity:1}}\n@media(prefers-reduced-motion:reduce){.tick-squash,.tick-roll-out,.tick-roll-in{animation:none!important}}\n.progress-track{width:min(560px,80vw);height:3px;background:var(--c-progress-track);border-radius:2px;overflow:hidden}.progress-fill{height:100%;background:var(--c-accent);width:0;transition:width 1s linear}\n.up-next{display:flex;gap:10px;color:var(--c-text-dim);font-size:14px}.up-next .label{font-family:var(--font-display);font-size:11px;letter-spacing:.1em;color:var(--c-accent2)}.up-next .name{color:var(--c-text)}\n.today-strip{margin-top:clamp(24px,4vw,40px);border-top:1px solid var(--c-border);padding-top:14px}\n.today-strip-label{font-family:var(--font-display);font-size:11px;letter-spacing:.12em;color:var(--c-text-dim);margin-bottom:10px}\n.today-rows{max-height:220px;overflow-y:auto}\n.today-row{display:grid;grid-template-columns:110px 1fr auto;gap:14px;padding:7px 8px;border-radius:var(--radius);font-size:13.5px;color:var(--c-text-dim);border-left:3px solid transparent}\n.today-row .t{font-family:var(--font-display)}.today-row .n{color:var(--c-text)}.today-row.current{background:rgba(232,163,61,.08)}.today-row.current .t{color:var(--c-accent)}.today-row.done{opacity:.45}\n.modal-backdrop{position:fixed;inset:0;background:rgba(6,7,10,.6);backdrop-filter:blur(3px);z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.18s}\n.modal-backdrop.open{opacity:1;pointer-events:auto}\n.modal{background:var(--c-card);border:1px solid var(--c-border);border-radius:calc(var(--radius) + 4px);width:min(520px,100%);max-height:86vh;overflow-y:auto;padding:22px}\n.modal h2{margin:0 0 4px;font-size:17px}.modal .sub{color:var(--c-text-dim);font-size:13px;margin:0 0 20px}.modal-close{float:right}\n.section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--c-border)}.section:last-of-type{border:0;margin:0;padding:0}\n.section h3{font-size:12px;letter-spacing:.08em;color:var(--c-text-dim);margin:0 0 12px;font-family:var(--font-display);font-weight:500}\n.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.row .label{font-size:14px}.hint{font-size:12px;color:var(--c-text-dim)}\n.btn{font:13.5px var(--font-label);padding:8px 14px;border-radius:var(--radius);border:1px solid var(--c-border);background:transparent;color:var(--c-text);cursor:pointer;transition:.15s}.btn:hover{border-color:var(--c-accent)}\n.btn.primary{background:var(--c-accent);color:#14171F;border-color:var(--c-accent);font-weight:600}.btn.small{padding:6px 10px;font-size:12.5px}.btn-row{display:flex;gap:8px;flex-wrap:wrap}\n.file-btn{position:relative;overflow:hidden}.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}\n.switch{position:relative;width:40px;height:22px;flex-shrink:0}.switch input{opacity:0;width:0;height:0}\n.slider{position:absolute;inset:0;background:var(--c-border);border-radius:22px;cursor:pointer;transition:.15s}.slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:var(--c-text);border-radius:50%;transition:.15s}\n.switch input:checked+.slider{background:var(--c-accent)}.switch input:checked+.slider::before{transform:translateX(18px);background:#14171F}\nselect,input[type=text],input[type=date],input[type=time]{font-family:var(--font-label);background:var(--c-bg1);color:var(--c-text);border:1px solid var(--c-border);border-radius:var(--radius);padding:7px 9px;font-size:13.5px}\n.preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.preset-swatch{border:1px solid var(--c-border);border-radius:var(--radius);padding:10px;cursor:pointer;text-align:left;background:none;color:var(--c-text)}\n.preset-swatch.active{border-color:var(--c-accent)}.preset-dots{display:flex;gap:4px;margin-bottom:8px}.preset-dots span{width:12px;height:12px;border-radius:3px}.pname{font-size:12.5px}\n.status-msg{font-size:12.5px;color:var(--c-accent2);margin-top:8px;min-height:16px}.status-msg.err{color:#FF7A7A}\n.kiosk .topbar,.kiosk .today-strip{display:none}\n:focus-visible{outline:2px solid var(--c-accent2);outline-offset:2px}\n@media(max-width:560px){.today-row{grid-template-columns:90px 1fr}.today-row .k,.clock-date,.brand-name{display:none}}\n/* schedule editor */\n.ed-backdrop{position:fixed;inset:0;z-index:20;background:rgba(6,7,10,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,28px)}\n.ed{background:var(--c-card);border:1px solid var(--c-border);border-radius:calc(var(--radius) + 6px);width:min(1000px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}\n.ed-head{display:flex;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--c-border)}\n.ed-name{flex:1;min-width:0;font:600 19px var(--font-label);background:transparent;border:0;border-bottom:1px solid transparent;color:var(--c-text);padding:4px 0}.ed-name:focus{outline:0;border-color:var(--c-accent)}\n.ed-body{overflow-y:auto;padding:16px 20px 22px;display:flex;flex-direction:column;gap:14px}\n.ed-h{font-family:var(--font-display);font-size:11px;letter-spacing:.12em;color:var(--c-text-dim)}\n.ed-tl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}\n.ed-tl{position:relative;height:56px;border:1px solid var(--c-border);border-radius:var(--radius);background:var(--c-bg1);overflow:hidden}\n.ed-tick{position:absolute;bottom:2px;font:10px var(--font-display);color:var(--c-text-dim);border-left:1px solid var(--c-border);padding-left:3px;height:100%;display:flex;align-items:flex-end}\n.ed-blk{position:absolute;top:8px;height:28px;background:color-mix(in srgb,var(--pc) 28%,transparent);border:1px solid var(--pc);border-radius:3px;overflow:hidden;font-size:11px;padding:6px;white-space:nowrap}.ed-blk.brk{background:transparent;border-style:dashed}\n.ed-warn{color:#FFB070;font-size:12.5px;display:flex;flex-direction:column;gap:3px}.ed-warn:empty{display:none}\n.ed-tools,.ed-r1,.ed-r2,.ed-skip-row,.ed-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ed-list{display:flex;flex-direction:column;gap:10px}\n.ed-card{border:1px solid var(--c-border);border-left:4px solid var(--pc);border-radius:var(--radius);padding:10px 12px;display:flex;flex-direction:column;gap:10px;background:rgba(127,127,127,.04)}.ed-card:focus-within{border-color:var(--c-accent);border-left-color:var(--pc)}\n.ed-in{font:13.5px var(--font-label);background:var(--c-bg1);color:var(--c-text);border:1px solid var(--c-border);border-radius:var(--radius);padding:7px 9px;min-width:0}.ed-in.grow{flex:1;min-width:140px}.ed-in:focus{outline:0;border-color:var(--c-accent)}\n.ed-days{display:flex;gap:3px}.ed-day{width:28px;height:28px;border-radius:50%;border:1px solid var(--c-border);background:transparent;color:var(--c-text-dim);font-size:11.5px;cursor:pointer}.ed-tl-top .ed-day{width:auto;padding:0 9px;border-radius:14px}\n.ed-day.on{background:var(--c-accent);border-color:var(--c-accent);color:#14171F;font-weight:600}\n.ed-sws{display:flex;gap:4px;align-items:center}.ed-sw{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;font-size:10px;color:var(--c-text-dim)}.ed-sw.none{background:transparent;border:1px dashed var(--c-border)}.ed-sw.on{border-color:var(--c-text)}\n.ed-cp{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}.ed-acts{display:flex;gap:4px;margin-left:auto}.ed-acts .icon-btn{width:30px;height:30px}\n.ed-skip{display:flex;flex-direction:column;gap:8px}.ed-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--c-border);border-radius:14px;padding:3px 6px 3px 10px;font-size:12.5px}.ed-chip button{background:none;border:0;color:var(--c-text-dim);cursor:pointer}\n.ed-muted,.ed-empty{color:var(--c-text-dim);font-size:13px}.ed-empty{padding:18px;text-align:center;border:1px dashed var(--c-border);border-radius:var(--radius)}\n\nbody{background:#0D0F14}\n.builder{display:grid;grid-template-columns:380px 1fr;min-height:100vh}@media(max-width:900px){.builder{grid-template-columns:1fr}}\n.controls{background:#14171F;border-right:1px solid rgba(237,239,244,.08);padding:20px 20px 60px;overflow-y:auto;max-height:100vh;color:#EDEFF4}\n.kicker{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;color:#E8A33D;margin-bottom:6px}\n.theme-name-input{width:100%;font-size:18px;font-weight:600;background:transparent;border:0;border-bottom:1px solid rgba(237,239,244,.15);color:#EDEFF4;padding:4px 0 8px;margin-bottom:10px}.theme-name-input:focus{outline:0;border-color:#E8A33D}\n.controls .section h3,.controls .hint,.field label{color:#8891A3}.field{margin-bottom:12px}.field label{display:block;font-size:12.5px;margin-bottom:5px}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cf{display:flex;gap:8px;align-items:center}\n.cf input[type=color]{width:34px;height:34px;padding:0;border:1px solid rgba(237,239,244,.15);border-radius:6px;background:none;cursor:pointer}.cf input[type=text]{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:12.5px}\ninput[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px}\n.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:12.5px;padding:6px 11px;border-radius:20px;cursor:pointer;border:1px solid rgba(237,239,244,.15);color:#C7CCD8;background:none}.chip.active{border-color:#E8A33D;color:#E8A33D;background:rgba(232,163,61,.1)}\n.drop{border:1px dashed rgba(237,239,244,.2);border-radius:8px;padding:12px;text-align:center;font-size:12.5px;color:#8891A3;cursor:pointer;position:relative;overflow:hidden}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.drop.has{border:1px solid #4FD1C5;color:#EDEFF4}\n.sr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}\n.mini{background:none;border:1px solid rgba(237,239,244,.15);color:#8891A3;border-radius:6px;font-size:12px;padding:4px 8px;cursor:pointer;margin-top:6px}.mini:hover{color:#EDEFF4;border-color:#E8A33D}\n.gi{display:flex;justify-content:space-between;padding:7px 9px;border:1px solid rgba(237,239,244,.1);border-radius:6px;font-size:13px;margin-bottom:6px}.gi button{background:none;border:0;color:#8891A3;cursor:pointer;font-size:12px}\n/* preview: layers are fixed in style.css (for the main app) — pin them to this pane so a background image can't cover the editor */\n.preview-pane{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:center;min-height:100vh}\n.preview-pane #bgImageLayer,.preview-pane #bgDimLayer,.preview-pane #particleCanvasWrap{position:absolute!important;inset:0}\n.preview-inner{width:100%;position:relative;z-index:3}.preview-note{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:11.5px ui-monospace,monospace;letter-spacing:.06em;color:rgba(237,239,244,.5);z-index:5}\n<\/style><\/head>\n<body class=\"bg-gradient\"><div class=\"builder\">\n<div class=\"controls\" id=\"controls\"><\/div>\n<div class=\"preview-pane\">\n <div id=\"bgImageLayer\"><\/div><div id=\"bgDimLayer\"><\/div><div id=\"particleCanvasWrap\"><canvas id=\"particleCanvas\"><\/canvas><\/div>\n <div class=\"preview-inner\"><div class=\"preview-note\">LIVE PREVIEW<\/div><div class=\"app\" style=\"min-height:0\"><div class=\"board\">\n  <div class=\"state-strip\">NOW IN SESSION<\/div><div class=\"period-name\">Period 6 — Physics<\/div>\n  <div class=\"countdown-wrap\"><div class=\"countdown\" id=\"pc\">18:42<span class=\"unit\">left<\/span><\/div><\/div>\n  <div class=\"progress-track\"><div class=\"progress-fill\" style=\"width:62%\"><\/div><\/div>\n  <div class=\"up-next\"><span class=\"label\">NEXT<\/span><span class=\"name\">Period 7 — PE at 14:30<\/span><\/div><\/div><\/div><\/div>\n<\/div><\/div>\n<script>(function (g) {\n  const sounds = () => ({ tick: null, tickEnabled: false, classChange: null, classChangeEnabled: true, music: null, musicVolume: 0.4 });\n  const mk = (name, c, angle, fd, fl, radius, part, tick) => ({ name, colors: { bg1: c[0], bg2: c[1], card: c[2], border: c[3], text: c[4], textDim: c[5], accent: c[6], accent2: c[7], progressTrack: c[3] },\n    background: { type: 'gradient', angle, image: null, fit: 'cover', dim: 0 }, font: { display: fd, label: fl }, radius,\n    particles: Object.assign({ enabled: false, type: 'none', color: c[6], color2: c[7], density: 40, speed: 1 }, part), sounds: sounds(), tick: { style: tick } });\n  const PRESETS = [\n    mk('Departure Board', ['#12151D', '#191D28', '#1C212C', 'rgba(237,239,244,0.10)', '#EDEFF4', '#8891A3', '#E8A33D', '#4FD1C5'], 165, 'mono-slab', 'system-sans', 4, {}, 'squash'),\n    mk('Night Lab', ['#07090A', '#0C1210', '#0F1613', 'rgba(120,255,180,0.14)', '#DFFCEA', '#5C8C74', '#4CFFA0', '#26C6DA'], 180, 'mono-slab', 'system-sans', 2, { enabled: true, type: 'stars', density: 60, speed: .6 }, 'rotational'),\n    mk('Field Notes', ['#F3EEE1', '#EAE2CE', '#FBF8EF', 'rgba(60,46,24,0.14)', '#2E2718', '#7A6E52', '#A8501F', '#3C6E4F'], 160, 'serif-editorial', 'serif-editorial', 3, {}, 'none'),\n    mk('Neon Campus', ['#160A29', '#210E38', '#22103C', 'rgba(255,255,255,0.12)', '#F5EEFF', '#9C87C4', '#FF5FA2', '#5FE3FF'], 140, 'rounded-friendly', 'rounded-friendly', 10, { enabled: true, type: 'confetti', density: 26, speed: 1.1 }, 'rotational'),\n  ];\n  const FONTS = { 'mono-slab': \"'JetBrains Mono','Space Mono','SF Mono','Cascadia Code','Roboto Mono',ui-monospace,monospace\", 'system-sans': \"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\", 'serif-editorial': \"Georgia,'Iowan Old Style','Palatino Linotype',serif\", 'rounded-friendly': \"-apple-system,'SF Pro Rounded','Segoe UI',Roboto,sans-serif\" };\n  const defaultTheme = () => JSON.parse(JSON.stringify(PRESETS[0]));\n  function merge(t) { const o = defaultTheme(); if (!t) return o; o.name = t.name || o.name;\n    ['colors', 'background', 'font', 'particles', 'sounds', 'tick'].forEach((k) => Object.assign(o[k], t[k] || {})); if (typeof t.radius === 'number') o.radius = t.radius; return o; }\n  function apply(theme, root) { root = root || document.documentElement; const t = merge(theme), c = t.colors, set = (k, v) => root.style.setProperty(k, v);\n    Object.entries({ bg1: 'bg1', bg2: 'bg2', card: 'card', border: 'border', text: 'text', 'text-dim': 'textDim', accent: 'accent', accent2: 'accent2', 'progress-track': 'progressTrack' }).forEach(([k, v]) => set('--c-' + k, c[v]));\n    set('--radius', t.radius + 'px'); set('--font-display', FONTS[t.font.display] || FONTS['mono-slab']); set('--font-label', FONTS[t.font.label] || FONTS['system-sans']); set('--bg-angle', t.background.angle + 'deg');\n    const bg = document.getElementById('bgImageLayer'), img = t.background.type === 'image' && t.background.image;\n    if (bg) { bg.style.backgroundImage = img ? `url(${t.background.image})` : 'none'; bg.style.backgroundSize = t.background.fit === 'contain' ? 'contain' : 'cover'; bg.style.opacity = img ? 1 : 0; }\n    const dim = document.getElementById('bgDimLayer'); if (dim) dim.style.opacity = (t.background.dim || 0) / 100;\n    document.body.classList.toggle('bg-solid', t.background.type === 'solid'); document.body.classList.toggle('bg-gradient', t.background.type !== 'solid'); return t; }\n  function tickAnimate(el, html, style, first) { if (!el) return; clearTimeout(el._t1); clearTimeout(el._t2); el.classList.remove('tick-squash', 'tick-roll-out', 'tick-roll-in');\n    if (first || style === 'none') { el.innerHTML = html; return; }\n    if (style === 'rotational') { el.classList.add('tick-roll-out'); el._t1 = setTimeout(() => { el.innerHTML = html; el.classList.replace('tick-roll-out', 'tick-roll-in'); el._t2 = setTimeout(() => el.classList.remove('tick-roll-in'), 200); }, 150); return; }\n    el.innerHTML = html; void el.offsetWidth; el.classList.add('tick-squash'); }\n  let ac; const beep = (f, d, ty, gn, w) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), n = ac.createGain(); o.type = ty; o.frequency.value = f; n.gain.value = gn; n.gain.exponentialRampToValueAtTime(1e-4, ac.currentTime + w + d); o.connect(n); n.connect(ac.destination); o.start(ac.currentTime + w); o.stop(ac.currentTime + w + d + .02); } catch (e) {} };\n  const S = (g.Schedulist = g.Schedulist || {});\n  Object.assign(S, { defaultTheme, mergeTheme: merge, applyTheme: apply, PRESETS, tickAnimate, playTick: () => beep(1500, .02, 'square', .03, 0), playChime: () => { beep(660, .16, 'sine', .09, 0); beep(880, .22, 'sine', .09, .1); beep(1320, .3, 'sine', .07, .22); } });\n})(window);\n;(function (g) {\n  const R = (a, b) => Math.random() * (b - a) + a;\n  class PS {\n    constructor(c, o) { this.c = c; this.x = c.getContext('2d'); this.p = []; this.dpr = Math.min(devicePixelRatio || 1, 2);\n      this.o = Object.assign({ type: 'none', color: '#E8A33D', color2: '#4FD1C5', density: 40, speed: 1 }, o);\n      addEventListener('resize', () => this.resize()); this.resize(); }\n    setOptions(o) { const ch = o.type && o.type !== this.o.type; Object.assign(this.o, o); if (ch || !this.p.length) this.seed(); else this.seed(true); }\n    resize() { const r = (this.c.parentElement || this.c).getBoundingClientRect(); this.w = Math.max(r.width, 1); this.h = Math.max(r.height, 1);\n      this.c.width = this.w * this.dpr; this.c.height = this.h * this.dpr; this.c.style.width = this.w + 'px'; this.c.style.height = this.h + 'px'; this.seed(); }\n    seed(keep) { const n = this.o.type === 'none' ? 0 : Math.round(this.o.density);\n      if (keep && this.p.length === n) return; this.p = []; for (let i = 0; i < n; i++) this.p.push(this.spawn(true)); }\n    spawn(init) { const w = this.w, h = this.h, t = this.o.type;\n      if (t === 'snow') return { x: R(0, w), y: init ? R(0, h) : -5, r: R(1.5, 3.5), vy: R(.3, 1), d: R(0, 6), o: R(.4, .9) };\n      if (t === 'stars') return { x: R(0, w), y: R(0, h), r: R(.6, 2), o: R(.2, 1), tw: R(.005, .02), ph: R(0, 6) };\n      if (t === 'bubbles') return { x: R(0, w), y: init ? R(0, h) : h + 10, r: R(3, 10), vy: R(.4, 1.2), d: R(0, 6), o: R(.15, .5) };\n      if (t === 'embers') return { x: R(0, w), y: init ? R(0, h) : h + 10, r: R(1, 2.6), vy: R(.5, 1.6), vx: R(-.4, .4), o: R(.3, .9), life: R(.6, 1) };\n      if (t === 'confetti') return { x: R(0, w), y: init ? R(0, h) : -10, r: R(3, 6), vy: R(.8, 2), vx: R(-.6, .6), rot: R(0, 6), vr: R(-.08, .08), c: Math.random() < .5 ? this.o.color : this.o.color2 };\n      return { x: R(0, w), y: R(0, h), r: R(1.2, 2.4), vx: R(-.3, .3), vy: R(-.3, .3), o: R(.2, 1), ph: R(0, 6) }; }\n    step() { const { type: t, speed: s, color: col } = this.o, x = this.x, w = this.w, h = this.h;\n      x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.clearRect(0, 0, w, h); if (t === 'none') return;\n      for (const p of this.p) { x.save(); x.fillStyle = col; x.strokeStyle = col;\n        if (t === 'snow') { p.d += .01; p.y += p.vy * s; p.x += Math.sin(p.d) * .4; if (p.y > h + 5) { p.y = -5; p.x = R(0, w); } x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }\n        else if (t === 'stars') { p.ph += p.tw; x.globalAlpha = .5 + Math.sin(p.ph) * .5 * p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }\n        else if (t === 'bubbles') { p.d += .02; p.y -= p.vy * s; p.x += Math.sin(p.d) * .5; if (p.y < -10) { p.y = h + 10; p.x = R(0, w); } x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.stroke(); }\n        else if (t === 'embers') { p.y -= p.vy * s; p.x += p.vx * s; p.life -= .003 * s; if (p.life <= 0 || p.y < -10) Object.assign(p, this.spawn(false)); x.globalAlpha = Math.max(p.life, 0) * p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }\n        else if (t === 'confetti') { p.y += p.vy * s; p.x += p.vx * s; p.rot += p.vr; if (p.y > h + 10) { p.y = -10; p.x = R(0, w); } x.globalAlpha = .85; x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * .6); }\n        else { p.ph += .02; p.x += p.vx * s; p.y += p.vy * s; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; x.globalAlpha = Math.max(.3 + Math.sin(p.ph) * .5 * p.o, 0); x.shadowColor = col; x.shadowBlur = 6; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }\n        x.restore(); } }\n    start() { if (this.run) return; this.run = true; const l = () => { if (!this.run) return; this.step(); this.raf = requestAnimationFrame(l); }; l(); }\n    stop() { this.run = false; cancelAnimationFrame(this.raf); this.x.clearRect(0, 0, this.w, this.h); }\n  }\n  g.SchedulistParticles = PS;\n})(window);\n;(function () {\n  const S = window.Schedulist, GK = 'schedulist.builder.gallery', $ = (s, r) => (r || document).querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];\n  let theme = S.defaultTheme(), ps;\n  const get = (p) => p.split('.').reduce((a, k) => a[k], theme), set = (p, v) => { const k = p.split('.'), l = k.pop(); k.reduce((a, x) => a[x], theme)[l] = v; };\n  const chips = (p, o) => `<div class=\"chips\" data-chips=\"${p}\">${o.map(([v, l]) => `<button class=\"chip\" data-v=\"${v}\">${l}<\/button>`).join('')}<\/div>`;\n  const color = (k, l) => `<div class=\"field\"><label>${l}<\/label><div class=\"cf\"><input type=\"color\" data-color=\"colors.${k}\"><input type=\"text\" data-hex=\"colors.${k}\"><\/div><\/div>`;\n  const range = (p, mn, mx, l, sc) => `<div class=\"field\"><label>${l}<span class=\"rv\" data-rv=\"${p}\"><\/span><\/label><input type=\"range\" min=\"${mn}\" max=\"${mx}\" data-range=\"${p}\" data-sc=\"${sc || 1}\"><\/div>`;\n  const sw = (p, l) => `<div class=\"sr\"><span>${l}<\/span><label class=\"switch\"><input type=\"checkbox\" data-check=\"${p}\"><span class=\"slider\"><\/span><\/label><\/div>`;\n  const file = (p, l, acc) => `<div class=\"drop\" data-drop=\"${p}\">${l}<input type=\"file\" accept=\"${acc}\" data-file=\"${p}\"><\/div><audio controls data-aud=\"${p}\" style=\"display:none;height:30px;margin-top:6px;max-width:100%\"><\/audio>`;\n  const sec = (t, b) => `<div class=\"section\"><h3>${t}<\/h3>${b}<\/div>`;\n  $('#controls').innerHTML = `<div class=\"kicker\">SCHEDULIST · THEME BUILDER<\/div><input class=\"theme-name-input\" id=\"nm\">\n  <div class=\"btn-row\"><button class=\"btn small\" id=\"newB\">New<\/button><button class=\"btn file-btn small\">Import<input type=\"file\" id=\"imp\" accept=\".json\"><\/button><button class=\"btn primary small\" id=\"expB\">Export theme.json<\/button><\/div><br>` +\n  sec('COLORS', `<div class=\"two\">${color('bg1', 'Background 1')}${color('bg2', 'Background 2')}${color('card', 'Card')}${color('text', 'Text')}${color('textDim', 'Text (dim)')}${color('accent', 'Accent')}${color('accent2', 'Accent 2')}<\/div>` +\n    `<div class=\"field\"><label>Background style<\/label>${chips('background.type', [['gradient', 'Gradient'], ['solid', 'Solid'], ['image', 'Image']])}<\/div>${range('background.angle', 0, 360, 'Gradient angle')}` +\n    `<div class=\"field\">${file('background.image', 'Click to choose a background image', 'image/*')}<img data-thumb style=\"max-width:100%;max-height:80px;margin-top:8px;display:none;border-radius:6px\"><\/div>${range('background.dim', 0, 80, 'Dim overlay')}`) +\n  sec('TYPE & SHAPE', `<div class=\"field\"><label>Countdown font<\/label>${chips('font.display', [['mono-slab', 'Mono'], ['serif-editorial', 'Serif'], ['rounded-friendly', 'Rounded']])}<\/div><div class=\"field\"><label>Label font<\/label>${chips('font.label', [['system-sans', 'Sans'], ['serif-editorial', 'Serif'], ['rounded-friendly', 'Rounded']])}<\/div>${range('radius', 0, 24, 'Corner radius')}`) +\n  sec('PARTICLES', `${sw('particles.enabled', 'Enabled')}<div class=\"field\">${chips('particles.type', ['none', 'snow', 'stars', 'bubbles', 'embers', 'confetti', 'fireflies'].map((x) => [x, x[0].toUpperCase() + x.slice(1)]))}<\/div><div class=\"two\">${range('particles.density', 4, 150, 'Density')}${range('particles.speed', 1, 30, 'Speed', 10)}<\/div>`) +\n  sec('TICK ANIMATION', `<div class=\"field\"><label>How the countdown updates each second<\/label>${chips('tick.style', [['none', 'None'], ['squash', 'Squash'], ['rotational', 'Rotational']])}<\/div><button class=\"mini\" id=\"pt\">▶ Preview tick<\/button>`) +\n  sec('SOUNDS', `${sw('sounds.tickEnabled', 'Tick every second')}${file('sounds.tick', 'Custom tick sound (optional)', 'audio/*')}<br>${sw('sounds.classChangeEnabled', 'Class-change chime')}${file('sounds.classChange', 'Custom chime (optional)', 'audio/*')}<button class=\"mini\" id=\"pc2\">▶ Preview chime<\/button><br><br>${file('sounds.music', 'Background music loop (optional)', 'audio/*')}${range('sounds.musicVolume', 0, 100, 'Music volume', 100)}`) +\n  sec('SAVED IN THIS BROWSER', `<div id=\"gal\"><\/div><button class=\"btn small\" id=\"saveG\">Save to gallery<\/button>`) +\n  sec('USE IT', `<p class=\"hint\">Export, then in Schedulist: Settings → Theme → Upload theme.json.<\/p><button class=\"btn primary small\" id=\"applyB\">Apply to Schedulist<\/button> <button class=\"btn small\" id=\"closeB\">Close builder<\/button>`);\n\n  function syncForm() {\n    $('#nm').value = theme.name;\n    $$('[data-color],[data-hex]').forEach((e) => { const v = get(e.dataset.color || e.dataset.hex); e.value = v; });\n    $$('[data-chips]').forEach((c) => [...c.children].forEach((b) => b.classList.toggle('active', b.dataset.v === get(c.dataset.chips))));\n    $$('[data-range]').forEach((r) => { const v = get(r.dataset.range), sc = +r.dataset.sc; r.value = v * sc; $(`[data-rv=\"${r.dataset.range}\"]`).textContent = sc === 1 ? v : (v).toFixed(sc === 10 ? 1 : 2); });\n    $$('[data-check]').forEach((c) => (c.checked = !!get(c.dataset.check)));\n    $$('[data-drop]').forEach((d) => { const v = get(d.dataset.drop), a = $(`[data-aud=\"${d.dataset.drop}\"]`); d.classList.toggle('has', !!v); if (a) { if (v) { a.src = v; a.style.display = ''; } else { a.removeAttribute('src'); a.style.display = 'none'; } } });\n    const th = $('[data-thumb]'); th.style.display = theme.background.image ? 'block' : 'none'; if (theme.background.image) th.src = theme.background.image;\n    preview();\n  }\n  function preview() { S.applyTheme(theme); const p = theme.particles; ps.setOptions({ type: p.enabled ? p.type : 'none', color: p.color, color2: p.color2, density: p.density, speed: p.speed }); if (p.enabled && p.type !== 'none') ps.start(); else ps.stop(); }\n  const c = $('#controls');\n  c.addEventListener('input', (e) => { const t = e.target;\n    if (t.id === 'nm') theme.name = t.value;\n    if (t.dataset.color) { set(t.dataset.color, t.value); $(`[data-hex=\"${t.dataset.color}\"]`).value = t.value; preview(); }\n    if (t.dataset.hex && /^#[0-9a-f]{6}$/i.test(t.value)) { set(t.dataset.hex, t.value); $(`[data-color=\"${t.dataset.hex}\"]`).value = t.value; preview(); }\n    if (t.dataset.range) { const sc = +t.dataset.sc, v = +t.value / sc; set(t.dataset.range, v); $(`[data-rv=\"${t.dataset.range}\"]`).textContent = sc === 1 ? v : v.toFixed(sc === 10 ? 1 : 2); preview(); }\n    if (t.dataset.check) { set(t.dataset.check, t.checked); preview(); } });\n  c.addEventListener('change', (e) => { const t = e.target;\n    if (t.dataset.file && t.files[0]) { const r = new FileReader(); r.onload = () => { set(t.dataset.file, r.result); if (t.dataset.file === 'background.image') theme.background.type = 'image'; syncForm(); }; r.readAsDataURL(t.files[0]); t.value = ''; } });\n  c.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { set(b.parentElement.dataset.chips, b.dataset.v); syncForm(); } });\n  $('#pt').onclick = () => S.tickAnimate($('#pc'), `18:${String(Math.floor(Math.random() * 59)).padStart(2, '0')}<span class=\"unit\">left<\/span>`, theme.tick.style, false);\n  $('#pc2').onclick = () => { if (theme.sounds.classChange) new Audio(theme.sounds.classChange).play().catch(() => {}); else S.playChime(); };\n  $('#newB').onclick = () => { theme = S.defaultTheme(); theme.name = 'Untitled Theme'; syncForm(); };\n  $('#expB').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(theme, null, 2)], { type: 'application/json' })); a.download = (theme.name || 'theme').replace(/\\s+/g, '-').toLowerCase() + '.json'; a.click(); };\n  $('#imp').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { theme = S.mergeTheme(JSON.parse(t)); syncForm(); } catch (x) { alert('Could not read theme: ' + x.message); } }); e.target.value = ''; };\n  const gl = () => { try { return JSON.parse(localStorage.getItem(GK)) || []; } catch (e) { return []; } }, gs = (g) => { try { localStorage.setItem(GK, JSON.stringify(g)); } catch (e) { alert('Browser storage is full — export instead.'); } };\n  function gallery() { const g = gl(), box = $('#gal'); box.innerHTML = g.length ? '' : '<div class=\"hint\">Nothing saved yet.<\/div>';\n    g.forEach((t, i) => { const r = document.createElement('div'); r.className = 'gi'; r.innerHTML = `<span>${t.name}<\/span><span><button data-l>Load<\/button> <button data-d>Delete<\/button><\/span>`; r.querySelector('[data-l]').onclick = () => { theme = S.mergeTheme(t); syncForm(); }; r.querySelector('[data-d]').onclick = () => { const x = gl(); x.splice(i, 1); gs(x); gallery(); }; box.appendChild(r); }); }\n  $('#saveG').onclick = () => { const g = gl(), i = g.findIndex((t) => t.name === theme.name), cp = JSON.parse(JSON.stringify(theme)); if (i >= 0) g[i] = cp; else g.push(cp); gs(g); gallery(); };\n  ps = new window.SchedulistParticles($('#particleCanvas'), { type: 'none' }); gallery();\n  let host = null; try { if (parent !== window && parent.Schedulist && parent.Schedulist.app) host = parent.Schedulist; } catch (e) {}\n  if (host) theme = S.mergeTheme(host.app.getTheme());\n  else { $('#applyB').style.display = 'none'; $('#closeB').style.display = 'none'; }\n  $('#applyB').onclick = () => { host.app.setTheme(JSON.parse(JSON.stringify(theme))); host.closeBuilder(); };\n  $('#closeB').onclick = () => host.closeBuilder();\n  syncForm();\n})();\n<\/script><\/body><\/html>";</script>
+<script>
+(function (g) {
+  const sounds = () => ({ tick: null, tickEnabled: false, classChange: null, classChangeEnabled: true, music: null, musicVolume: 0.4 });
+  const mk = (name, c, angle, fd, fl, radius, part, tick) => ({ name, colors: { bg1: c[0], bg2: c[1], card: c[2], border: c[3], text: c[4], textDim: c[5], accent: c[6], accent2: c[7], progressTrack: c[3] },
+    background: { type: 'gradient', angle, image: null, fit: 'cover', dim: 0 }, font: { display: fd, label: fl }, radius,
+    particles: Object.assign({ enabled: false, type: 'none', color: c[6], color2: c[7], density: 40, speed: 1 }, part), sounds: sounds(), tick: { style: tick } });
+  const PRESETS = [
+    mk('Departure Board', ['#12151D', '#191D28', '#1C212C', 'rgba(237,239,244,0.10)', '#EDEFF4', '#8891A3', '#E8A33D', '#4FD1C5'], 165, 'mono-slab', 'system-sans', 4, {}, 'squash'),
+    mk('Night Lab', ['#07090A', '#0C1210', '#0F1613', 'rgba(120,255,180,0.14)', '#DFFCEA', '#5C8C74', '#4CFFA0', '#26C6DA'], 180, 'mono-slab', 'system-sans', 2, { enabled: true, type: 'stars', density: 60, speed: .6 }, 'rotational'),
+    mk('Field Notes', ['#F3EEE1', '#EAE2CE', '#FBF8EF', 'rgba(60,46,24,0.14)', '#2E2718', '#7A6E52', '#A8501F', '#3C6E4F'], 160, 'serif-editorial', 'serif-editorial', 3, {}, 'none'),
+    mk('Neon Campus', ['#160A29', '#210E38', '#22103C', 'rgba(255,255,255,0.12)', '#F5EEFF', '#9C87C4', '#FF5FA2', '#5FE3FF'], 140, 'rounded-friendly', 'rounded-friendly', 10, { enabled: true, type: 'confetti', density: 26, speed: 1.1 }, 'rotational'),
+  ];
+  const FONTS = { 'mono-slab': "'JetBrains Mono','Space Mono','SF Mono','Cascadia Code','Roboto Mono',ui-monospace,monospace", 'system-sans': "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", 'serif-editorial': "Georgia,'Iowan Old Style','Palatino Linotype',serif", 'rounded-friendly': "-apple-system,'SF Pro Rounded','Segoe UI',Roboto,sans-serif" };
+  const defaultTheme = () => JSON.parse(JSON.stringify(PRESETS[0]));
+  function merge(t) { const o = defaultTheme(); if (!t) return o; o.name = t.name || o.name;
+    ['colors', 'background', 'font', 'particles', 'sounds', 'tick'].forEach((k) => Object.assign(o[k], t[k] || {})); if (typeof t.radius === 'number') o.radius = t.radius; return o; }
+  function apply(theme, root) { root = root || document.documentElement; const t = merge(theme), c = t.colors, set = (k, v) => root.style.setProperty(k, v);
+    Object.entries({ bg1: 'bg1', bg2: 'bg2', card: 'card', border: 'border', text: 'text', 'text-dim': 'textDim', accent: 'accent', accent2: 'accent2', 'progress-track': 'progressTrack' }).forEach(([k, v]) => set('--c-' + k, c[v]));
+    set('--radius', t.radius + 'px'); set('--font-display', FONTS[t.font.display] || FONTS['mono-slab']); set('--font-label', FONTS[t.font.label] || FONTS['system-sans']); set('--bg-angle', t.background.angle + 'deg');
+    const bg = document.getElementById('bgImageLayer'), img = t.background.type === 'image' && t.background.image;
+    if (bg) { bg.style.backgroundImage = img ? `url(${t.background.image})` : 'none'; bg.style.backgroundSize = t.background.fit === 'contain' ? 'contain' : 'cover'; bg.style.opacity = img ? 1 : 0; }
+    const dim = document.getElementById('bgDimLayer'); if (dim) dim.style.opacity = (t.background.dim || 0) / 100;
+    document.body.classList.toggle('bg-solid', t.background.type === 'solid'); document.body.classList.toggle('bg-gradient', t.background.type !== 'solid'); return t; }
+  function tickAnimate(el, html, style, first) { if (!el) return; clearTimeout(el._t1); clearTimeout(el._t2); el.classList.remove('tick-squash', 'tick-roll-out', 'tick-roll-in');
+    if (first || style === 'none') { el.innerHTML = html; return; }
+    if (style === 'rotational') { el.classList.add('tick-roll-out'); el._t1 = setTimeout(() => { el.innerHTML = html; el.classList.replace('tick-roll-out', 'tick-roll-in'); el._t2 = setTimeout(() => el.classList.remove('tick-roll-in'), 200); }, 150); return; }
+    el.innerHTML = html; void el.offsetWidth; el.classList.add('tick-squash'); }
+  let ac; const beep = (f, d, ty, gn, w) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), n = ac.createGain(); o.type = ty; o.frequency.value = f; n.gain.value = gn; n.gain.exponentialRampToValueAtTime(1e-4, ac.currentTime + w + d); o.connect(n); n.connect(ac.destination); o.start(ac.currentTime + w); o.stop(ac.currentTime + w + d + .02); } catch (e) {} };
+  const S = (g.Schedulist = g.Schedulist || {});
+  Object.assign(S, { defaultTheme, mergeTheme: merge, applyTheme: apply, PRESETS, tickAnimate, playTick: () => beep(1500, .02, 'square', .03, 0), playChime: () => { beep(660, .16, 'sine', .09, 0); beep(880, .22, 'sine', .09, .1); beep(1320, .3, 'sine', .07, .22); } });
+})(window);
+;
+(function (g) {
+  const DK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const WK = ['mon', 'tue', 'wed', 'thu', 'fri'];
+  const sample = () => ({ name: 'Sample Weekday Schedule', skipDates: [], periods: [
+    ['Homeroom', '08:00', '08:10', 'break'], ['Period 1 — Algebra II', '08:15', '09:05'], ['Period 2 — Chemistry', '09:10', '10:00'],
+    ['Break', '10:00', '10:10', 'break'], ['Period 3 — World History', '10:10', '11:00'], ['Period 4 — English Lit', '11:05', '11:55'],
+    ['Lunch', '11:55', '12:35', 'break'], ['Period 5 — Studio Art', '12:40', '13:30'], ['Period 6 — Physics', '13:35', '14:25'], ['Period 7 — PE', '14:30', '15:15'],
+  ].map(([name, start, end, kind]) => ({ name, start, end, days: WK.slice(), kind: kind || 'class' })) });
+  const mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  function validate(s) {
+    if (!s || typeof s !== 'object' || !Array.isArray(s.periods) || !s.periods.length) throw new Error('Schedule needs a non-empty "periods" array.');
+    for (const p of s.periods) {
+      if (!p.name || !p.start || !p.end || !Array.isArray(p.days)) throw new Error('Every period needs name, start, end and days.');
+      if (!/^\d{1,2}:\d{2}$/.test(p.start) || !/^\d{1,2}:\d{2}$/.test(p.end)) throw new Error(`"${p.name}" needs HH:MM times.`);
+    } return true; }
+  function periodsFor(s, d) {
+    if ((s.skipDates || []).includes(dk(d))) return [];
+    const k = DK[d.getDay()];
+    return s.periods.filter((p) => p.days.map((x) => x.toLowerCase().slice(0, 3)).includes(k)).map((p) => ({ ...p, startMin: mins(p.start), endMin: mins(p.end) })).sort((a, b) => a.startMin - b.startMin); }
+  function nextDay(s, from) { for (let i = 1; i <= 14; i++) { const d = new Date(from); d.setDate(d.getDate() + i); d.setHours(0, 0, 0, 0); const p = periodsFor(s, d); if (p.length) { const st = new Date(d); st.setHours(0, p[0].startMin, 0, 0); return { first: p[0], start: st }; } } return null; }
+  const at = (ref, m) => { const d = new Date(ref); d.setHours(0, m, 0, 0); return d; };
+  function status(s, now) {
+    now = now || new Date();
+    const nm = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60, T = periodsFor(s, now);
+    const far = (state) => { const n = nextDay(s, now); return n ? { state, next: n.first, nextDate: n.start, remainingMs: n.start - now } : { state, next: null, remainingMs: 0 }; };
+    if (!T.length) return far('no-school');
+    for (let i = 0; i < T.length; i++) { const p = T[i];
+      if (nm >= p.startMin && nm < p.endMin) return { state: 'in-class', current: p, next: T[i + 1] || null, progress: (nm - p.startMin) / (p.endMin - p.startMin), remainingMs: at(now, p.endMin) - now }; }
+    if (nm < T[0].startMin) return { state: 'before-school', next: T[0], remainingMs: at(now, T[0].startMin) - now };
+    if (nm >= T[T.length - 1].endMin) return far('after-school');
+    for (let i = 0; i < T.length - 1; i++) if (nm >= T[i].endMin && nm < T[i + 1].startMin) return { state: 'passing', prev: T[i], next: T[i + 1], remainingMs: at(now, T[i + 1].startMin) - now };
+    return { state: 'no-school', next: null, remainingMs: 0 }; }
+  function fmt(ms) { const t = Math.floor(Math.max(0, ms) / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60, p = (n) => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`; }
+  const S = (g.Schedulist = g.Schedulist || {});
+  Object.assign(S, { sampleSchedule: sample, validateSchedule: validate, periodsForDate: periodsFor, computeStatus: status, formatDuration: fmt, DAY_KEYS: DK });
+})(window);
+;
+(function (g) {
+  const R = (a, b) => Math.random() * (b - a) + a;
+  class PS {
+    constructor(c, o) { this.c = c; this.x = c.getContext('2d'); this.p = []; this.dpr = Math.min(devicePixelRatio || 1, 2);
+      this.o = Object.assign({ type: 'none', color: '#E8A33D', color2: '#4FD1C5', density: 40, speed: 1 }, o);
+      addEventListener('resize', () => this.resize()); this.resize(); }
+    setOptions(o) { const ch = o.type && o.type !== this.o.type; Object.assign(this.o, o); if (ch || !this.p.length) this.seed(); else this.seed(true); }
+    resize() { const r = (this.c.parentElement || this.c).getBoundingClientRect(); this.w = Math.max(r.width, 1); this.h = Math.max(r.height, 1);
+      this.c.width = this.w * this.dpr; this.c.height = this.h * this.dpr; this.c.style.width = this.w + 'px'; this.c.style.height = this.h + 'px'; this.seed(); }
+    seed(keep) { const n = this.o.type === 'none' ? 0 : Math.round(this.o.density);
+      if (keep && this.p.length === n) return; this.p = []; for (let i = 0; i < n; i++) this.p.push(this.spawn(true)); }
+    spawn(init) { const w = this.w, h = this.h, t = this.o.type;
+      if (t === 'snow') return { x: R(0, w), y: init ? R(0, h) : -5, r: R(1.5, 3.5), vy: R(.3, 1), d: R(0, 6), o: R(.4, .9) };
+      if (t === 'stars') return { x: R(0, w), y: R(0, h), r: R(.6, 2), o: R(.2, 1), tw: R(.005, .02), ph: R(0, 6) };
+      if (t === 'bubbles') return { x: R(0, w), y: init ? R(0, h) : h + 10, r: R(3, 10), vy: R(.4, 1.2), d: R(0, 6), o: R(.15, .5) };
+      if (t === 'embers') return { x: R(0, w), y: init ? R(0, h) : h + 10, r: R(1, 2.6), vy: R(.5, 1.6), vx: R(-.4, .4), o: R(.3, .9), life: R(.6, 1) };
+      if (t === 'confetti') return { x: R(0, w), y: init ? R(0, h) : -10, r: R(3, 6), vy: R(.8, 2), vx: R(-.6, .6), rot: R(0, 6), vr: R(-.08, .08), c: Math.random() < .5 ? this.o.color : this.o.color2 };
+      return { x: R(0, w), y: R(0, h), r: R(1.2, 2.4), vx: R(-.3, .3), vy: R(-.3, .3), o: R(.2, 1), ph: R(0, 6) }; }
+    step() { const { type: t, speed: s, color: col } = this.o, x = this.x, w = this.w, h = this.h;
+      x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.clearRect(0, 0, w, h); if (t === 'none') return;
+      for (const p of this.p) { x.save(); x.fillStyle = col; x.strokeStyle = col;
+        if (t === 'snow') { p.d += .01; p.y += p.vy * s; p.x += Math.sin(p.d) * .4; if (p.y > h + 5) { p.y = -5; p.x = R(0, w); } x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
+        else if (t === 'stars') { p.ph += p.tw; x.globalAlpha = .5 + Math.sin(p.ph) * .5 * p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
+        else if (t === 'bubbles') { p.d += .02; p.y -= p.vy * s; p.x += Math.sin(p.d) * .5; if (p.y < -10) { p.y = h + 10; p.x = R(0, w); } x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.stroke(); }
+        else if (t === 'embers') { p.y -= p.vy * s; p.x += p.vx * s; p.life -= .003 * s; if (p.life <= 0 || p.y < -10) Object.assign(p, this.spawn(false)); x.globalAlpha = Math.max(p.life, 0) * p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
+        else if (t === 'confetti') { p.y += p.vy * s; p.x += p.vx * s; p.rot += p.vr; if (p.y > h + 10) { p.y = -10; p.x = R(0, w); } x.globalAlpha = .85; x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * .6); }
+        else { p.ph += .02; p.x += p.vx * s; p.y += p.vy * s; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; x.globalAlpha = Math.max(.3 + Math.sin(p.ph) * .5 * p.o, 0); x.shadowColor = col; x.shadowBlur = 6; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
+        x.restore(); } }
+    start() { if (this.run) return; this.run = true; const l = () => { if (!this.run) return; this.step(); this.raf = requestAnimationFrame(l); }; l(); }
+    stop() { this.run = false; cancelAnimationFrame(this.raf); this.x.clearRect(0, 0, this.w, this.h); }
+  }
+  g.SchedulistParticles = PS;
+})(window);
+;
+(function () {
+  const S = window.Schedulist, K = { s: 'schedulist.schedule', t: 'schedulist.theme', p: 'schedulist.prefs' };
+  const st = { schedule: null, theme: S.PRESETS[0], prefs: { particles: null, tick: false, chime: true, use12h: false, persist: true, format: 'clock' }, lastKey: null, tickStyle: 'squash', first: true };
+  const el = (id) => document.getElementById(id);
+  let ps;
+  const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  function persist() { if (!st.prefs.persist) return; try { localStorage.setItem(K.s, JSON.stringify(st.schedule)); localStorage.setItem(K.t, JSON.stringify(st.theme)); localStorage.setItem(K.p, JSON.stringify(st.prefs)); } catch (e) {} }
+  function applyThemeUI() {
+    const t = S.applyTheme(st.theme); st.tickStyle = t.tick.style;
+    const on = st.prefs.particles === null ? t.particles.enabled : st.prefs.particles;
+    ps.setOptions({ type: on ? t.particles.type : 'none', color: t.particles.color, color2: t.particles.color2, density: t.particles.density, speed: t.particles.speed });
+    if (on && t.particles.type !== 'none') ps.start(); else ps.stop();
+    const a = el('musicAudio'), b = el('musicBtn');
+    if (t.sounds.music) { a.src = t.sounds.music; a.volume = t.sounds.musicVolume; b.disabled = false; b.textContent = a.paused ? 'Play music' : 'Pause music'; } else { a.pause(); a.removeAttribute('src'); b.disabled = true; b.textContent = 'No music in theme'; }
+    const g = el('presetGrid'); g.innerHTML = '';
+    S.PRESETS.forEach((p) => { const b = document.createElement('button'); b.className = 'preset-swatch' + (p.name === st.theme.name ? ' active' : ''); b.innerHTML = `<div class="preset-dots"><span style="background:${p.colors.bg1}"></span><span style="background:${p.colors.accent}"></span><span style="background:${p.colors.accent2}"></span></div><div class="pname">${p.name}</div>`; b.onclick = () => { st.theme = JSON.parse(JSON.stringify(p)); applyThemeUI(); persist(); }; g.appendChild(b); });
+  }
+  function fmt(ms) { const f = st.prefs.format, t = Math.floor(Math.max(0, ms) / 1000);
+    if (f === 'minutes') return Math.ceil(Math.max(0, ms) / 60000) + ' min';
+    if (f === 'words') return (t >= 60 ? Math.floor(t / 60) + ' min ' : '') + (t % 60) + ' sec';
+    return S.formatDuration(ms); }
+  function clockStr(n) { let h = n.getHours(); const p = (x) => String(x).padStart(2, '0'); let suf = ''; if (st.prefs.use12h) { suf = h >= 12 ? ' PM' : ' AM'; h = h % 12 || 12; } return `${st.prefs.use12h ? h : p(h)}:${p(n.getMinutes())}:${p(n.getSeconds())}${suf}`; }
+  function rows(now) {
+    const P = S.periodsForDate(st.schedule, now), box = el('todayRows'); el('scheduleName').textContent = st.schedule.name || 'schedule'; box.innerHTML = '';
+    if (!P.length) { box.innerHTML = '<div class="today-row"><span></span><span class="n">No periods scheduled today.</span></div>'; return; }
+    const nm = now.getHours() * 60 + now.getMinutes();
+    P.forEach((p) => { const r = document.createElement('div'); r.className = 'today-row' + (nm >= p.startMin && nm < p.endMin ? ' current' : '') + (nm >= p.endMin ? ' done' : '');
+      if (p.color) r.style.borderLeftColor = p.color; r.innerHTML = `<span class="t">${p.start}–${p.end}</span><span class="n">${p.name}</span><span class="k">${p.kind || ''}</span>`; box.appendChild(r); });
+  }
+  const LABEL = { 'in-class': 'NOW IN SESSION', passing: 'PASSING PERIOD', 'before-school': 'BEFORE SCHOOL', 'after-school': 'SCHOOL’S OUT', 'no-school': 'NO SCHOOL TODAY' };
+  function tick() {
+    const now = new Date(); el('clockTime').textContent = clockStr(now); el('clockDate').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const s = S.computeStatus(st.schedule, now), key = s.state + (s.current ? s.current.name + s.current.start : s.next ? s.next.name : '');
+    const changed = st.lastKey !== null && st.lastKey !== key; st.lastKey = key;
+    el('stateStrip').textContent = LABEL[s.state]; const un = el('upNext'), board = document.querySelector('.board'); let html = '—', pct = 0; un.style.visibility = 'hidden';
+    if (s.state === 'in-class') { el('periodName').innerHTML = s.current.name + (s.current.note ? `<span class="pnote">${s.current.note}</span>` : ''); html = fmt(s.remainingMs) + '<span class="unit">left</span>'; pct = s.progress * 100;
+      if (s.next) { un.style.visibility = 'visible'; un.querySelector('.name').textContent = s.next.name + ' at ' + s.next.start; } }
+    else if (s.state === 'passing') { el('periodName').innerHTML = `Heading to <span class="dim">›</span> ${s.next.name}`; html = fmt(s.remainingMs) + '<span class="unit">until start</span>'; }
+    else if (s.state === 'before-school') { el('periodName').textContent = 'First up: ' + s.next.name; html = fmt(s.remainingMs) + '<span class="unit">until start</span>'; }
+    else if (s.next) { el('periodName').innerHTML = `Next class: ${s.next.name} <span class="dim">· ${s.nextDate.toLocaleDateString(undefined, { weekday: 'long' })}</span>`; html = fmt(s.remainingMs) + '<span class="unit">until next class</span>'; }
+    else el('periodName').textContent = 'No upcoming classes found';
+    el('progressFill').style.width = pct.toFixed(2) + '%';
+    if (s.state === 'in-class' && s.current.color) board.style.setProperty('--c-accent', s.current.color); else board.style.removeProperty('--c-accent');
+    S.tickAnimate(el('countdown'), html, st.tickStyle, st.first); st.first = false;
+    if (st.prefs.tick) S.playTick();
+    if (changed) { if (st.prefs.chime) { const c = S.mergeTheme(st.theme).sounds.classChange; if (c) new Audio(c).play().catch(() => {}); else S.playChime(); }
+      if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(s.current ? s.current.name : s.next ? 'Up next: ' + s.next.name : 'Schedulist', { silent: true }); } catch (e) {} } }
+    const el2 = el('todayRows'); if (now.getSeconds() === 0 || el2.dataset.day !== String(now.getDate())) { rows(now); el2.dataset.day = String(now.getDate()); }
+  }
+  const sync = () => { el('scheduleStatus').textContent = st.schedule.name || 'untitled'; el('toggleParticles').checked = st.prefs.particles === null ? st.theme.particles.enabled : st.prefs.particles; el('toggleTick').checked = st.prefs.tick; el('toggleChime').checked = st.prefs.chime; el('toggle12h').checked = st.prefs.use12h; el('formatSel').value = st.prefs.format; el('togglePersist').checked = st.prefs.persist; const g = 'Notification' in window && Notification.permission === 'granted'; el('notifBtn').textContent = g ? 'Enabled' : 'Enable'; el('notifBtn').disabled = g; };
+  const openM = () => { el('modalBackdrop').classList.add('open'); sync(); }, closeM = () => el('modalBackdrop').classList.remove('open');
+  const dl = (o, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' })); a.download = n; a.click(); };
+  const kiosk = () => { document.body.classList.toggle('kiosk'); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
+  function readJSON(file, ok, msgId) { const m = el(msgId); file.text().then((t) => { try { ok(JSON.parse(t)); m.classList.remove('err'); } catch (e) { m.textContent = 'Could not load: ' + e.message; m.classList.add('err'); } }); }
+  function wire() {
+    el('settingsBtn').onclick = openM; el('closeModalBtn').onclick = closeM; el('modalBackdrop').onclick = (e) => { if (e.target === el('modalBackdrop')) closeM(); }; el('fullscreenBtn').onclick = kiosk;
+    document.addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'f') kiosk(); if (e.key === 's') openM(); if (e.key === 'Escape') closeM(); });
+    el('scheduleFile').onchange = (e) => { const f = e.target.files[0]; if (f) readJSON(f, (j) => { S.validateSchedule(j); S.app.setSchedule(j); el('scheduleMsg').textContent = `Loaded “${j.name || 'schedule'}” (${j.periods.length} periods).`; sync(); }, 'scheduleMsg'); e.target.value = ''; };
+    el('loadSampleScheduleBtn').onclick = () => { S.app.setSchedule(S.sampleSchedule()); el('scheduleMsg').textContent = 'Sample loaded.'; sync(); };
+    el('downloadScheduleBtn').onclick = () => dl(st.schedule, (st.schedule.name || 'schedule').replace(/\s+/g, '-').toLowerCase() + '.json');
+    el('themeFile').onchange = (e) => { const f = e.target.files[0]; if (f) readJSON(f, (j) => { st.theme = S.mergeTheme(j); el('themeMsg').textContent = `Loaded “${st.theme.name}”.`; applyThemeUI(); persist(); }, 'themeMsg'); e.target.value = ''; };
+    el('openBuilderBtn').onclick = () => S.openBuilder();
+    [['toggleParticles', 'particles', 1], ['toggleTick', 'tick'], ['toggleChime', 'chime'], ['toggle12h', 'use12h'], ['togglePersist', 'persist']].forEach(([id, k, th]) => { el(id).onchange = (e) => { st.prefs[k] = e.target.checked; if (th) applyThemeUI(); persist(); }; });
+    el('formatSel').onchange = (e) => { st.prefs.format = e.target.value; persist(); tick(); };
+    el('notifBtn').onclick = () => 'Notification' in window && Notification.requestPermission().then(sync);
+    el('musicBtn').onclick = () => { const a = el('musicAudio'); if (a.paused) a.play().catch(() => {}); else a.pause(); setTimeout(() => (el('musicBtn').textContent = a.paused ? 'Play music' : 'Pause music'), 50); };
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    Object.assign(st.prefs, load(K.p) || {}); st.schedule = load(K.s) || S.sampleSchedule(); if (load(K.t)) st.theme = load(K.t);
+    S.app = { getTheme: () => st.theme, setTheme: (t) => { st.theme = S.mergeTheme(t); applyThemeUI(); persist(); }, getSchedule: () => st.schedule, setSchedule: (x) => { st.schedule = x; st.lastKey = null; el('todayRows').dataset.day = ''; persist(); tick(); } };
+    ps = new window.SchedulistParticles(el('particleCanvas'), { type: 'none' }); applyThemeUI(); wire(); tick(); setInterval(tick, 1000);
+  });
+})();
+;
+/* Schedulist — built-in schedule editor */
+(function () {
+  const S = window.Schedulist;
+  const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const DL = { mon: 'M', tue: 'T', wed: 'W', thu: 'T', fri: 'F', sat: 'S', sun: 'S' };
+  const PALETTE = ['#E8A33D', '#4FD1C5', '#FF5FA2', '#7C9CFF', '#7BE08A', '#FF7A59', '#C08BFF', '#F2D45C'];
+  let draft, root, previewDay = 'mon';
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mins = (t) => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+  const hhmm = (n) => String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+
+  function open() {
+    if (root) return;
+    draft = JSON.parse(JSON.stringify(S.app.getSchedule()));
+    draft.skipDates = draft.skipDates || [];
+    const today = S.DAY_KEYS[new Date().getDay()];
+    previewDay = today;
+    root = document.createElement('div');
+    root.className = 'ed-backdrop';
+    root.innerHTML = `<div class="ed" role="dialog" aria-label="Schedule editor">
+      <div class="ed-head">
+        <input class="ed-name" data-top="name" placeholder="Schedule name">
+        <button class="btn small" data-act="export">Export</button>
+        <button class="btn small" data-act="cancel">Cancel</button>
+        <button class="btn primary small" data-act="save">Save &amp; apply</button>
+      </div>
+      <div class="ed-body">
+        <div class="ed-tl-wrap"><div class="ed-tl-top"><span class="ed-h">DAY PREVIEW</span><div class="ed-days" id="edPrevDays"></div></div><div class="ed-tl" id="edTl"></div></div>
+        <div class="ed-warn" id="edWarn"></div>
+        <div class="ed-tools">
+          <button class="btn small" data-act="add">+ Add period</button>
+          <button class="btn small" data-act="quick">+ 50-min class after last</button>
+          <button class="btn small" data-act="sort">Sort by time</button>
+          <button class="btn small" data-act="weekdays">All periods → Mon–Fri</button>
+        </div>
+        <div id="edList" class="ed-list"></div>
+        <div class="ed-skip"><span class="ed-h">NO-SCHOOL DATES</span>
+          <div class="ed-skip-row"><input type="date" id="edSkipDate"><button class="btn small" data-act="addskip">Add</button></div>
+          <div id="edSkips" class="ed-chips"></div>
+        </div>
+      </div></div>`;
+    document.body.appendChild(root);
+    $('[data-top=name]').value = draft.name || '';
+    root.addEventListener('input', onInput);
+    root.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+    renderAll();
+    $('[data-top=name]').focus();
+  }
+
+  function close() {
+    document.removeEventListener('keydown', onKey);
+    root.remove(); root = null;
+  }
+  const $ = (s) => root.querySelector(s);
+  function onKey(e) { if (e.key === 'Escape') close(); }
+
+  function card(p, i) {
+    const days = DAYS.map((d) => `<button class="ed-day${(p.days || []).includes(d) ? ' on' : ''}" data-act="day" data-i="${i}" data-d="${d}" title="${d}">${DL[d]}</button>`).join('');
+    const sw = PALETTE.map((c) => `<button class="ed-sw${p.color === c ? ' on' : ''}" style="background:${c}" data-act="color" data-i="${i}" data-c="${c}" aria-label="color ${c}"></button>`).join('');
+    return `<div class="ed-card" style="--pc:${p.color || 'var(--c-border)'}">
+      <div class="ed-r1">
+        <input class="ed-in grow" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="Period name">
+        <input class="ed-in" type="time" data-i="${i}" data-f="start" value="${esc(p.start)}">
+        <span class="ed-dash">→</span>
+        <input class="ed-in" type="time" data-i="${i}" data-f="end" value="${esc(p.end)}">
+        <select class="ed-in" data-i="${i}" data-f="kind"><option value="class"${p.kind !== 'break' ? ' selected' : ''}>class</option><option value="break"${p.kind === 'break' ? ' selected' : ''}>break</option></select>
+      </div>
+      <div class="ed-r2">
+        <div class="ed-days">${days}</div>
+        <div class="ed-sws">${sw}<button class="ed-sw none${p.color ? '' : ' on'}" data-act="color" data-i="${i}" data-c="" title="theme accent">∅</button><input type="color" class="ed-cp" data-i="${i}" data-f="color" value="${/^#/.test(p.color || '') ? p.color : '#E8A33D'}"></div>
+        <input class="ed-in grow" data-i="${i}" data-f="note" value="${esc(p.note)}" placeholder="Note (room, teacher…)">
+        <div class="ed-acts">
+          <button class="icon-btn" data-act="up" data-i="${i}" title="Move up">↑</button>
+          <button class="icon-btn" data-act="down" data-i="${i}" title="Move down">↓</button>
+          <button class="icon-btn" data-act="dup" data-i="${i}" title="Duplicate">⧉</button>
+          <button class="icon-btn" data-act="del" data-i="${i}" title="Delete">✕</button>
+        </div>
+      </div></div>`;
+  }
+
+  function renderAll() {
+    $('#edList').innerHTML = draft.periods.length ? draft.periods.map(card).join('') : '<div class="ed-empty">No periods yet — add one above.</div>';
+    $('#edSkips').innerHTML = draft.skipDates.map((d, i) => `<span class="ed-chip">${d}<button data-act="delskip" data-i="${i}" aria-label="remove">✕</button></span>`).join('') || '<span class="ed-muted">None</span>';
+    $('#edPrevDays').innerHTML = DAYS.map((d) => `<button class="ed-day${d === previewDay ? ' on' : ''}" data-act="pday" data-d="${d}">${d[0].toUpperCase() + d.slice(1, 3)}</button>`).join('');
+    meta();
+  }
+
+  function meta() {
+    const list = draft.periods.filter((p) => (p.days || []).includes(previewDay) && p.start && p.end);
+    const all = draft.periods.filter((p) => p.start && p.end);
+    const lo = all.length ? Math.floor(Math.min(...all.map((p) => mins(p.start))) / 60) * 60 : 480;
+    const hi = all.length ? Math.max(lo + 60, Math.ceil(Math.max(...all.map((p) => mins(p.end))) / 60) * 60) : 960;
+    const span = hi - lo;
+    let h = '';
+    for (let t = lo; t <= hi; t += 60) h += `<span class="ed-tick" style="left:${((t - lo) / span) * 100}%">${hhmm(t)}</span>`;
+    list.forEach((p) => {
+      const l = ((mins(p.start) - lo) / span) * 100, w = ((mins(p.end) - mins(p.start)) / span) * 100;
+      if (w > 0) h += `<div class="ed-blk${p.kind === 'break' ? ' brk' : ''}" style="left:${l}%;width:${w}%;--pc:${p.color || 'var(--c-accent)'}" title="${esc(p.name)} ${p.start}–${p.end}"><span>${esc(p.name)}</span></div>`;
+    });
+    $('#edTl').innerHTML = h;
+    const warns = [];
+    draft.periods.forEach((p) => {
+      if (p.start && p.end && mins(p.end) <= mins(p.start)) warns.push(`“${p.name || 'Untitled'}” ends before it starts.`);
+      if (!(p.days || []).length) warns.push(`“${p.name || 'Untitled'}” isn’t on any day.`);
+    });
+    DAYS.forEach((d) => {
+      const l = draft.periods.filter((p) => (p.days || []).includes(d) && p.start && p.end).sort((a, b) => mins(a.start) - mins(b.start));
+      for (let i = 1; i < l.length; i++) if (mins(l[i].start) < mins(l[i - 1].end)) { warns.push(`Overlap on ${d}: “${l[i - 1].name}” and “${l[i].name}”.`); break; }
+    });
+    $('#edWarn').innerHTML = warns.length ? warns.slice(0, 4).map((w) => `<div>⚠ ${esc(w)}</div>`).join('') : '';
+  }
+
+  function onInput(e) {
+    const t = e.target;
+    if (t.dataset.top) { draft[t.dataset.top] = t.value; return; }
+    if (t.dataset.f) {
+      const p = draft.periods[+t.dataset.i];
+      p[t.dataset.f] = t.value;
+      if (t.dataset.f === 'color') renderAll(); else meta();
+    }
+  }
+
+  function onClick(e) {
+    const b = e.target.closest('[data-act]');
+    if (!b) { if (e.target === root) close(); return; }
+    const act = b.dataset.act, i = +b.dataset.i, P = draft.periods;
+    if (act === 'cancel') return close();
+    if (act === 'export') return download();
+    if (act === 'save') return save();
+    if (act === 'add') P.push({ name: 'New period', start: P.length ? P[P.length - 1].end : '08:00', end: P.length ? hhmm(mins(P[P.length - 1].end) + 50) : '08:50', days: ['mon', 'tue', 'wed', 'thu', 'fri'], kind: 'class' });
+    if (act === 'quick') { const l = P[P.length - 1]; const s = l ? mins(l.end) + 5 : 480; P.push({ name: 'Period ' + (P.length + 1), start: hhmm(s), end: hhmm(s + 50), days: l ? l.days.slice() : ['mon', 'tue', 'wed', 'thu', 'fri'], kind: 'class' }); }
+    if (act === 'sort') P.sort((a, c) => mins(a.start) - mins(c.start));
+    if (act === 'weekdays') P.forEach((p) => { p.days = ['mon', 'tue', 'wed', 'thu', 'fri']; });
+    if (act === 'day') { const p = P[i], d = b.dataset.d; p.days = p.days || []; p.days = p.days.includes(d) ? p.days.filter((x) => x !== d) : p.days.concat(d); }
+    if (act === 'color') { if (b.dataset.c) P[i].color = b.dataset.c; else delete P[i].color; }
+    if (act === 'del') P.splice(i, 1);
+    if (act === 'dup') P.splice(i + 1, 0, JSON.parse(JSON.stringify(P[i])));
+    if (act === 'up' && i > 0) [P[i - 1], P[i]] = [P[i], P[i - 1]];
+    if (act === 'down' && i < P.length - 1) [P[i + 1], P[i]] = [P[i], P[i + 1]];
+    if (act === 'pday') previewDay = b.dataset.d;
+    if (act === 'addskip') { const v = $('#edSkipDate').value; if (v && !draft.skipDates.includes(v)) draft.skipDates.push(v), draft.skipDates.sort(); }
+    if (act === 'delskip') draft.skipDates.splice(i, 1);
+    renderAll();
+  }
+
+  function clean() {
+    const out = JSON.parse(JSON.stringify(draft));
+    out.name = (out.name || '').trim() || 'My Schedule';
+    out.periods.forEach((p) => { p.name = (p.name || '').trim() || 'Untitled'; if (!p.note) delete p.note; if (!p.color) delete p.color; });
+    return out;
+  }
+  function save() {
+    const out = clean();
+    try { S.validateSchedule(out); } catch (err) { $('#edWarn').innerHTML = `<div>⚠ ${esc(err.message)}</div>`; return; }
+    S.app.setSchedule(out);
+    close();
+  }
+  function download() {
+    const blob = new Blob([JSON.stringify(clean(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = (draft.name || 'schedule').replace(/\s+/g, '-').toLowerCase() + '.json'; a.click();
+  }
+
+  S.openEditor = open;
+  document.addEventListener('DOMContentLoaded', () => {
+    ['editorBtn', 'editScheduleBtn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => { document.getElementById('modalBackdrop')?.classList.remove('open'); open(); });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'e' && !root && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) open();
+    });
+  });
+})();
+;
+(function () {
+  const S = window.Schedulist;
+  S.openBuilder = () => {
+    if (document.getElementById('bldr')) return;
+    const w = document.createElement('div'); w.id = 'bldr'; w.style.cssText = 'position:fixed;inset:0;z-index:50;background:#0D0F14';
+    const f = document.createElement('iframe'); f.style.cssText = 'width:100%;height:100%;border:0;display:block'; f.srcdoc = window.__BUILDER_HTML;
+    w.appendChild(f); document.body.appendChild(w); document.getElementById('modalBackdrop').classList.remove('open');
+    S.closeBuilder = () => { w.remove(); S.closeBuilder = () => {}; };
+  };
+  S.closeBuilder = () => {};
+})();
+</script>
+</body></html>
