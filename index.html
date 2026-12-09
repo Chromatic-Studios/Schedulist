@@ -2,7 +2,7 @@
 :root{--c-bg1:#12151D;--c-bg2:#191D28;--c-card:#1C212C;--c-border:rgba(237,239,244,.1);--c-text:#EDEFF4;--c-text-dim:#8891A3;--c-accent:#E8A33D;--c-accent2:#4FD1C5;--c-progress-track:rgba(237,239,244,.1);--radius:4px;--font-display:ui-monospace,monospace;--font-label:-apple-system,'Segoe UI',Roboto,sans-serif;--bg-angle:165deg}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;min-height:100vh;font-family:var(--font-label);color:var(--c-text);background:var(--c-bg1);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-body.bg-gradient{background:linear-gradient(var(--bg-angle),var(--c-bg1),var(--c-bg2))}
+body.bg-gradient{background:var(--c-bg1)}
 #bgImageLayer{position:fixed;inset:0;z-index:0;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity .6s;pointer-events:none}
 #bgDimLayer{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}
 #particleCanvasWrap{position:fixed;inset:0;z-index:2;pointer-events:none}#particleCanvas{display:block}
@@ -20,9 +20,9 @@ body.bg-gradient{background:linear-gradient(var(--bg-angle),var(--c-bg1),var(--c
 .period-name{font-size:clamp(20px,3.4vw,34px);font-weight:600;letter-spacing:-.01em;max-width:900px;line-height:1.2}.period-name .dim{color:var(--c-text-dim);font-weight:400}
 .pnote{display:block;font-size:.45em;font-weight:400;color:var(--c-text-dim);margin-top:6px}
 .countdown-wrap{position:relative;display:inline-block;perspective:700px}
-.countdown{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:clamp(64px,14vw,160px);font-weight:700;line-height:1;letter-spacing:-.01em}
+.countdown{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:calc(clamp(64px,14vw,160px) * var(--d-scale,1));font-weight:var(--d-weight,700);line-height:1;letter-spacing:var(--d-track,-.01em);text-shadow:var(--d-shadow,none)}
 .countdown .unit{font-size:.32em;color:var(--c-text-dim);margin-left:10px;letter-spacing:.06em}
-.progress-track{width:min(560px,80vw);height:3px;background:var(--c-progress-track);border-radius:2px;overflow:hidden}.progress-fill{height:100%;background:var(--c-accent);width:0;transition:width 1s linear}
+.progress-track{width:min(560px,80vw);height:var(--prog-h,3px);background:var(--c-progress-track);border-radius:2px;overflow:hidden}.progress-fill{height:100%;background:var(--c-accent);width:0;transition:width 1s linear}
 .up-next{display:flex;gap:10px;color:var(--c-text-dim);font-size:14px}.up-next .label{font-family:var(--font-display);font-size:11px;letter-spacing:.1em;color:var(--c-accent2)}.up-next .name{color:var(--c-text)}
 .today-strip{margin-top:clamp(24px,4vw,40px);border-top:1px solid var(--c-border);padding-top:14px}
 .today-strip-label{font-family:var(--font-display);font-size:11px;letter-spacing:.12em;color:var(--c-text-dim);margin-bottom:10px}
@@ -91,7 +91,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
 .bldr{position:fixed;inset:0;z-index:50;background:#0D0F14;color:#EDEFF4;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;--c-bg1:#12151D;--c-bg2:#191D28;--c-card:#1C212C;--c-border:rgba(237,239,244,.1);--c-text:#EDEFF4;--c-text-dim:#8891A3;--c-accent:#E8A33D;--c-accent2:#4FD1C5;--radius:4px;--font-label:-apple-system,'Segoe UI',Roboto,sans-serif;--font-display:ui-monospace,monospace}
 .bldr .builder{height:100%;min-height:0}.bldr .controls{max-height:100%}
 .bldr .preview-pane{min-height:0;height:100%;color:var(--c-text);font-family:var(--font-label)}
-.preview-pane.bg-gradient{background:linear-gradient(var(--bg-angle),var(--c-bg1),var(--c-bg2))}.preview-pane.bg-solid{background:var(--c-bg1)}
+.preview-pane.bg-gradient{background:var(--c-bg1)}.preview-pane.bg-solid{background:var(--c-bg1)}
 .pv-bg{position:absolute;inset:0;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity .4s;pointer-events:none;z-index:0}
 .pv-dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
 .pv-wrap{position:absolute;inset:0;pointer-events:none;z-index:2}.pv-canvas{display:block}
@@ -178,13 +178,59 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
 /* builder event rows */
 .ev{border:1px solid rgba(237,239,244,.1);border-radius:8px;padding:9px 10px;margin-bottom:8px}.ev-h{display:flex;align-items:center;gap:10px}.ev-t{flex:1;font-size:13px}.ev .mini{margin:0}
 .ev-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.ev-b select,.ev-b input{font-size:12px;padding:5px 7px}.ev-tx{flex:1;min-width:120px}
+
+#bgBase,#bgFx{position:fixed;inset:0;pointer-events:none}#bgBase{z-index:0;background:var(--c-bg1)}#bgFx{z-index:1}
+#bgImageLayer{will-change:transform;transition:opacity .6s,transform .35s ease-out}
+@keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hide-clock .clock-time,.hide-date #clockDate,.hide-brand .brand,.hide-dayprog .day-prog,.hide-dayprog #dayStat,.hide-upnext .upl,.hide-today .today-strip{display:none}
+.align-left .board{align-items:flex-start;text-align:left}.align-left .state-strip::before{display:none}.align-left .upl{justify-content:flex-start}.align-left .progress-track{width:min(560px,100%)}
+.prog-hidden .progress-track{display:none}.prog-glow .progress-fill{box-shadow:0 0 14px var(--c-accent),0 0 3px var(--c-accent)}
+.prog-segments .progress-track{-webkit-mask:repeating-linear-gradient(90deg,#000 0 12px,transparent 12px 16px);mask:repeating-linear-gradient(90deg,#000 0 12px,transparent 12px 16px);border-radius:0}
+.controls{scroll-behavior:smooth;padding-top:0}
+.ctop{position:sticky;top:0;z-index:6;margin:0 -20px 14px;padding:16px 20px 10px;background:linear-gradient(#14171F 88%,rgba(20,23,31,0));backdrop-filter:blur(6px)}
+.nmrow{display:flex;gap:8px;align-items:center}.nmrow .theme-name-input{flex:1;margin:0 0 10px}.nmrow .icon-btn{margin-bottom:10px;width:32px;height:32px}.icon-btn:disabled{opacity:.3;cursor:default}
+.q{width:100%;margin:10px 0 8px;background:#0E1016;border:1px solid rgba(237,239,244,.1);color:#EDEFF4;border-radius:8px;padding:8px 11px;font-size:13px;transition:border-color .15s}.q:focus{outline:0;border-color:#E8A33D}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.nv{flex-shrink:0;background:none;border:1px solid rgba(237,239,244,.1);color:#8891A3;border-radius:14px;padding:4px 10px;font-size:11.5px;cursor:pointer;text-transform:lowercase;transition:.15s}.nv:hover{color:#EDEFF4;border-color:#E8A33D;transform:translateY(-1px)}
+.controls .section{background:rgba(237,239,244,.025);border:1px solid rgba(237,239,244,.07)!important;border-radius:12px;padding:14px 14px 4px;margin-bottom:12px;transition:border-color .2s,background .2s}
+.controls .section:hover{border-color:rgba(232,163,61,.28)!important;background:rgba(237,239,244,.035)}
+.controls .section>h3{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;user-select:none}.controls .section>h3::after{content:'▾';transition:transform .2s;font-size:11px}
+.controls .section.collapsed>h3{margin-bottom:10px}.controls .section.collapsed>h3::after{transform:rotate(-90deg)}.controls .section.collapsed>.sb{display:none}
+.sb{animation:sbIn .25s ease}@keyframes sbIn{from{opacity:0;transform:translateY(-4px)}}
+.pz-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.pz{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(237,239,244,.1);border-radius:10px;background:none;color:#C7CCD8;cursor:pointer;text-align:left;font-size:12px;transition:.18s}.pz:hover{border-color:#E8A33D;transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.pz span{height:34px;border-radius:6px;display:flex;align-items:flex-end;gap:4px;padding:5px;border:1px solid rgba(255,255,255,.08)}.pz i{width:12px;height:12px;border-radius:50%;display:block}
+.pal{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}.pal select{font-size:12px;padding:4px 6px;background:#0E1016;color:#EDEFF4;border:1px solid rgba(237,239,244,.12);border-radius:6px}
+#contrast{margin-bottom:8px}.cb{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:12px;background:rgba(237,239,244,.08);margin:0 6px 6px 0;color:#C7CCD8}.cb.ok{color:#7BE08A}.cb.mid{color:#F2D45C}.cb.low{color:#FF8E8E}
+.ta{width:100%;min-height:90px;background:#0E1016;color:#EDEFF4;border:1px solid rgba(237,239,244,.12);border-radius:8px;padding:9px;font:12px ui-monospace,monospace;resize:vertical}.ta:focus{outline:0;border-color:#E8A33D}
+.controls input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(237,239,244,.14);outline:0}
+.controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#E8A33D;border:2px solid #14171F;box-shadow:0 0 0 1px #E8A33D;cursor:pointer;transition:transform .15s}.controls input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+.controls input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#E8A33D;border:2px solid #14171F;cursor:pointer}
+.chip{transition:.15s}.chip:hover{border-color:#E8A33D;color:#EDEFF4}.chip.active{box-shadow:0 0 0 1px rgba(232,163,61,.4)}
+.pv-base,.pv-fx{position:absolute;inset:0;pointer-events:none}.pv-base{z-index:0;background:var(--c-bg1)}.pv-fx{z-index:1}
+.pv-bar{position:absolute;top:12px;right:12px;z-index:8;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.seg{display:flex;border:1px solid rgba(237,239,244,.18);border-radius:10px;overflow:hidden;background:rgba(10,12,16,.62);backdrop-filter:blur(10px)}
+.seg button{background:none;border:0;color:#9AA2B3;font-size:12px;padding:7px 12px;cursor:pointer;transition:.15s}.seg button:hover{color:#EDEFF4}.seg button.on{background:#E8A33D;color:#14171F;font-weight:600}
+.preview-inner{transition:max-width .35s cubic-bezier(.2,.7,.2,1)}.preview-inner.dev-tablet{max-width:820px;margin:0 auto}.preview-inner.dev-phone{max-width:390px;margin:0 auto}
+.dev-tablet .app,.dev-phone .app{border:1px solid rgba(237,239,244,.16);border-radius:26px;background:color-mix(in srgb,var(--c-bg1) 55%,transparent);backdrop-filter:blur(8px);padding:28px 18px!important}
+.dev-tablet .countdown{font-size:calc(104px * var(--d-scale,1))}.dev-phone .countdown{font-size:calc(66px * var(--d-scale,1))}.dev-tablet .period-name{font-size:26px}.dev-phone .period-name{font-size:19px}
+
+.quick-sched{background:transparent;color:var(--c-text);border:1px solid var(--c-border);border-radius:var(--radius);padding:7px 10px;font-size:13px;max-width:200px;cursor:pointer;transition:border-color .15s}.quick-sched:hover{border-color:var(--c-accent)}
+.today-row{grid-template-columns:110px 1fr auto 28px!important;align-items:center}
+.today-row .n{cursor:text}.today-row .rnd{font-style:normal;font-size:11px;color:var(--c-accent);margin-left:8px}
+.rn{opacity:0;background:none;border:1px solid transparent;color:var(--c-text-dim);border-radius:var(--radius);cursor:pointer;font-size:12px;padding:2px 5px;transition:.15s}.today-row:hover .rn,.rn:focus-visible{opacity:1}.rn:hover{border-color:var(--c-accent);color:var(--c-accent)}
+.rn-in{width:100%;font:inherit;color:var(--c-text);background:var(--c-bg1);border:1px solid var(--c-accent);border-radius:var(--radius);padding:3px 8px;outline:0}
+.rn-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--c-border)}.rn-row s{color:var(--c-text-dim)}.rn-row span{min-width:0;overflow-wrap:anywhere}
+.ed-type{flex-shrink:0}.ed-type button{padding:6px 11px}
+.ed-daynote{flex:1;padding:12px 16px;border:1px dashed var(--c-border);border-radius:calc(var(--radius) + 6px);font-size:13px;color:var(--c-text-dim);line-height:1.5}.ed-daynote b{color:var(--c-text)}
+.ed-cw{display:flex;gap:8px;align-items:center}
 </style></head>
 <body class="bg-gradient">
-<div id="bgImageLayer"></div><div id="bgDimLayer"></div><div id="particleCanvasWrap"><canvas id="particleCanvas"></canvas></div>
+<div id="bgBase"></div><div id="bgImageLayer"></div><div id="bgDimLayer"></div><div id="bgFx"></div><div id="particleCanvasWrap"><canvas id="particleCanvas"></canvas></div>
 <div class="app">
  <div class="topbar">
   <div class="brand"><span class="brand-mark">SL</span><span class="brand-name">Schedulist</span></div>
   <div class="topbar-actions">
+   <select id="quickSched" class="quick-sched" title="Choose which day schedule to run (keys 1–9)"></select>
    <button class="icon-btn" id="editorBtn" title="Edit schedule (e)" aria-label="Edit schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
    <button class="icon-btn" id="fullscreenBtn" title="Fullscreen (f)" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
    <button class="icon-btn" id="settingsBtn" title="Settings (s)" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
@@ -205,6 +251,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
   <div class="btn-row"><button class="btn primary small" id="editScheduleBtn">Edit schedule</button><button class="btn file-btn small">Upload schedule.json<input type="file" id="scheduleFile" accept=".json"></button><button class="btn small" id="loadSampleScheduleBtn">Load sample</button><button class="btn small" id="downloadScheduleBtn">Download</button></div><div class="status-msg" id="scheduleMsg"></div></div>
  <div class="section"><h3>THEME</h3><div class="preset-grid" id="presetGrid"></div>
   <div class="btn-row" style="margin-top:10px"><button class="btn file-btn small">Upload theme.json<input type="file" id="themeFile" accept=".json"></button><button class="btn small" id="openBuilderBtn">Open Theme Builder ↗</button></div><div class="status-msg" id="themeMsg"></div></div>
+ <div class="section"><h3>PERSONAL NAMES</h3><p class="hint" style="margin:0 0 10px;line-height:1.5">Rename any period just for you — double-click its name in Today’s list. Your schedule file is <b>not</b> changed unless you choose to below.</p><div id="renameList"></div><div class="btn-row" style="margin-top:10px"><button class="btn small primary" id="commitRn">Write names into schedule file</button><button class="btn small" id="resetRn">Reset all</button></div><div class="row" style="margin-top:12px"><span class="label">Include my names when downloading JSON</span><label class="switch"><input type="checkbox" id="toggleExportRn"><span class="slider"></span></label></div></div>
  <div class="section"><h3>DISPLAY</h3>
   <div class="row"><span class="label">Particles</span><label class="switch"><input type="checkbox" id="toggleParticles"><span class="slider"></span></label></div>
   <div class="row"><span class="label">Event effects (hour, class end…)</span><label class="switch"><input type="checkbox" id="toggleFx"><span class="slider"></span></label></div>
@@ -222,28 +269,54 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
   const evd = (on, fx, sound, text, param) => ({ on, fx, sound, text: text || '', param: param || 0 });
   const evDefaults = () => ({ hour: evd(false, 'sweep', 'soft', 'It’s {time}'), minute: evd(false, 'none', 'tick', '', 5), classStart: evd(true, 'pulse', 'none'), classEnd: evd(true, 'flash', 'none'), breakStart: evd(false, 'ripple', 'none'), breakEnd: evd(false, 'pulse', 'none'), dayStart: evd(false, 'sweep', 'chirp', 'Good morning!'), dayEnd: evd(true, 'confetti', 'fanfare', 'School’s out!'), warn: evd(false, 'glow', 'beep', '{n} minutes left', 5), final: evd(false, 'pulse', 'tick', '', 10) });
   const sounds = () => ({ tick: null, tickEnabled: false, classChange: null, classChangeEnabled: true, music: null, musicVolume: 0.4 });
-  const mk = (name, c, angle, fd, fl, radius, part, tick) => ({ name, colors: { bg1: c[0], bg2: c[1], card: c[2], border: c[3], text: c[4], textDim: c[5], accent: c[6], accent2: c[7], progressTrack: c[3] },
-    background: { type: 'gradient', angle, image: null, fit: 'cover', dim: 0 }, font: { display: fd, label: fl }, radius,
-    particles: Object.assign({ enabled: false, type: 'none', color: c[6], color2: c[7], density: 40, speed: 1, custom: { shape: 'star', glyph: '✦', image: null, motion: 'fall', size: 10, sizeVar: .5, opacity: .85, spin: 3, wobble: 4, twinkle: false, glow: false } }, part), sounds: sounds(), tick: { style: tick, onlyChanged: false }, fonts: [], events: evDefaults() });
+  const mk = (name, c, angle, fd, fl, radius, part, tick, bgx, ty) => ({ name, colors: { bg1: c[0], bg2: c[1], card: c[2], border: c[3], text: c[4], textDim: c[5], accent: c[6], accent2: c[7], progressTrack: c[3], bg3: c[8] || c[1] },
+    background: Object.assign({ type: 'gradient', kind: 'linear', angle, image: null, fit: 'cover', dim: 0, animate: false, blur: 0, vignette: 0, grain: 0, pattern: 'none', parallax: false }, bgx), font: { display: fd, label: fl }, radius,
+    particles: Object.assign({ enabled: false, type: 'none', color: c[6], color2: c[7], density: 40, speed: 1, custom: { shape: 'star', glyph: '✦', image: null, motion: 'fall', size: 10, sizeVar: .5, opacity: .85, spin: 3, wobble: 4, twinkle: false, glow: false } }, part), sounds: sounds(), tick: { style: tick, onlyChanged: false }, fonts: [], events: evDefaults(), type: Object.assign({ weight: 700, spacing: 0, scale: 100, glow: 0 }, ty), layout: { align: 'center', showClock: true, showDate: true, showBrand: true, showDayProgress: true, showUpNext: true, showToday: true, progress: 'bar', progressH: 3 }, css: '' });
   const PRESETS = [
     mk('Departure Board', ['#12151D', '#191D28', '#1C212C', 'rgba(237,239,244,0.10)', '#EDEFF4', '#8891A3', '#E8A33D', '#4FD1C5'], 165, 'mono-slab', 'system-sans', 4, {}, 'squash'),
     mk('Night Lab', ['#07090A', '#0C1210', '#0F1613', 'rgba(120,255,180,0.14)', '#DFFCEA', '#5C8C74', '#4CFFA0', '#26C6DA'], 180, 'mono-slab', 'system-sans', 2, { enabled: true, type: 'stars', density: 60, speed: .6 }, 'rotational'),
     mk('Field Notes', ['#F3EEE1', '#EAE2CE', '#FBF8EF', 'rgba(60,46,24,0.14)', '#2E2718', '#7A6E52', '#A8501F', '#3C6E4F'], 160, 'serif-editorial', 'serif-editorial', 3, {}, 'none'),
     mk('Neon Campus', ['#160A29', '#210E38', '#22103C', 'rgba(255,255,255,0.12)', '#F5EEFF', '#9C87C4', '#FF5FA2', '#5FE3FF'], 140, 'rounded-friendly', 'rounded-friendly', 10, { enabled: true, type: 'confetti', density: 26, speed: 1.1 }, 'rotational'),
+    mk('Sunset Boulevard', ['#1A0B2E', '#3B1450', '#2A1240', 'rgba(255,241,230,0.12)', '#FFF1E6', '#C9A3B5', '#FF9F43', '#FF5E7E', '#7A2A4F'], 160, 'rounded-friendly', 'rounded-friendly', 12, { enabled: true, type: 'embers', density: 46, speed: .8 }, 'slideup', { vignette: 35, grain: 18, animate: true }),
+    mk('Deep Ocean', ['#04161F', '#062B3A', '#08222E', 'rgba(150,230,255,0.13)', '#E6FBFF', '#6FA9B8', '#3DD6D0', '#7AA2FF', '#0A4A5C'], 200, 'mono-slab', 'system-sans', 6, { enabled: true, type: 'bubbles', density: 40, speed: .7 }, 'blur', { kind: 'radial', vignette: 40 }),
+    mk('Sakura', ['#FFF5F7', '#FFE3EA', '#FFFFFF', 'rgba(74,43,56,0.14)', '#4A2B38', '#9C6B7D', '#E0457B', '#6E9C84', '#FAD1DC'], 150, 'serif-editorial', 'serif-editorial', 14, { enabled: true, type: 'custom', density: 28, speed: .7, custom: { shape: 'glyph', glyph: '🌸', image: null, motion: 'fall', size: 16, sizeVar: .5, opacity: .85, spin: 4, wobble: 10, twinkle: false, glow: false } }, 'fade', { grain: 10 }),
+    mk('Terminal Amber', ['#0A0700', '#120C00', '#120C00', 'rgba(255,176,0,0.2)', '#FFD58A', '#A57A2E', '#FFB000', '#FF6A00', '#1A1100'], 180, 'mono-slab', 'mono-slab', 0, {}, 'glitch', { pattern: 'scanlines', vignette: 55, grain: 14 }),
   ];
   const FONTS = { 'mono-slab': "'JetBrains Mono','Space Mono','SF Mono','Cascadia Code','Roboto Mono',ui-monospace,monospace", 'system-sans': "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif", 'serif-editorial': "Georgia,'Iowan Old Style','Palatino Linotype',serif", 'rounded-friendly': "-apple-system,'SF Pro Rounded','Segoe UI',Roboto,sans-serif" };
   const defaultTheme = () => JSON.parse(JSON.stringify(PRESETS[0]));
   function merge(t) { const o = defaultTheme(); if (!t) return o; o.name = t.name || o.name;
-    const dc = Object.assign({}, o.particles.custom); ['colors', 'background', 'font', 'particles', 'sounds', 'tick'].forEach((k) => Object.assign(o[k], t[k] || {})); o.particles.custom = Object.assign(dc, (t.particles && t.particles.custom) || {}); if (Array.isArray(t.fonts)) o.fonts = t.fonts.filter((f) => f && f.name && f.data); const ev = evDefaults(); Object.keys(ev).forEach((k) => Object.assign(ev[k], (t.events || {})[k] || {})); o.events = ev; if (typeof t.radius === 'number') o.radius = t.radius; return o; }
+    const dc = Object.assign({}, o.particles.custom); ['colors', 'background', 'font', 'particles', 'sounds', 'tick', 'type', 'layout'].forEach((k) => Object.assign(o[k], t[k] || {})); o.particles.custom = Object.assign(dc, (t.particles && t.particles.custom) || {}); if (t.colors && !t.colors.bg3) o.colors.bg3 = o.colors.bg2; o.css = typeof t.css === 'string' ? t.css : ''; if (Array.isArray(t.fonts)) o.fonts = t.fonts.filter((f) => f && f.name && f.data); const ev = evDefaults(); Object.keys(ev).forEach((k) => Object.assign(ev[k], (t.events || {})[k] || {})); o.events = ev; if (typeof t.radius === 'number') o.radius = t.radius; return o; }
   const stack = (v, d) => (v && v.indexOf('custom:') === 0 ? `'${v.slice(7)}',${FONTS[d]}` : FONTS[v] || FONTS[d]);
+  addEventListener('mousemove', (e) => { document.querySelectorAll('[data-par="1"]').forEach((el) => { el.style.transform = `translate3d(${(e.clientX / innerWidth - .5) * -26}px,${(e.clientY / innerHeight - .5) * -26}px,0) scale(1.09)`; }); }, { passive: true });
   const FL = {}; function loadFonts(list) { (list || []).forEach((f) => { if (FL[f.name] === f.data) return; FL[f.name] = f.data; try { const ff = new FontFace(f.name, `url(${f.data})`); ff.load().then((x) => document.fonts.add(x)).catch(() => {}); } catch (e) {} }); }
-  function apply(theme, root, L) { const isMain = !root || root === document.documentElement; root = root || document.documentElement; L = L || { bg: document.getElementById('bgImageLayer'), dim: document.getElementById('bgDimLayer') }; const holder = isMain ? document.body : root; const t = merge(theme), c = t.colors, set = (k, v) => root.style.setProperty(k, v);
-    Object.entries({ bg1: 'bg1', bg2: 'bg2', card: 'card', border: 'border', text: 'text', 'text-dim': 'textDim', accent: 'accent', accent2: 'accent2', 'progress-track': 'progressTrack' }).forEach(([k, v]) => set('--c-' + k, c[v]));
+  function apply(theme, root, L) { const isMain = !root || root === document.documentElement; root = root || document.documentElement; L = L || { bg: document.getElementById('bgImageLayer'), dim: document.getElementById('bgDimLayer'), base: document.getElementById('bgBase'), fx: document.getElementById('bgFx') }; const holder = isMain ? document.body : root; const t = merge(theme), c = t.colors, set = (k, v) => root.style.setProperty(k, v);
+    Object.entries({ bg1: 'bg1', bg2: 'bg2', bg3: 'bg3', card: 'card', border: 'border', text: 'text', 'text-dim': 'textDim', accent: 'accent', accent2: 'accent2', 'progress-track': 'progressTrack' }).forEach(([k, v]) => set('--c-' + k, c[v]));
     set('--radius', t.radius + 'px'); loadFonts(t.fonts); set('--font-display', stack(t.font.display, 'mono-slab')); set('--font-label', stack(t.font.label, 'system-sans')); set('--bg-angle', t.background.angle + 'deg');
     const bg = L.bg, img = t.background.type === 'image' && t.background.image;
     if (bg) { bg.style.backgroundImage = img ? `url(${t.background.image})` : 'none'; bg.style.backgroundSize = t.background.fit === 'contain' ? 'contain' : 'cover'; bg.style.opacity = img ? 1 : 0; }
     const dim = L.dim; if (dim) dim.style.opacity = (t.background.dim || 0) / 100;
-    holder.classList.toggle('bg-solid', t.background.type === 'solid'); holder.classList.toggle('bg-gradient', t.background.type !== 'solid'); return t; }
+    const B = t.background, ty = t.type, lay = t.layout;
+    holder.classList.toggle('bg-solid', B.type === 'solid'); holder.classList.toggle('bg-gradient', B.type !== 'solid');
+    if (L.base) { const g = [c.bg1, c.bg2, c.bg3]; let gr = null;
+      if (B.type === 'gradient') gr = B.kind === 'radial' ? `radial-gradient(circle at 30% 20%, ${g.join(',')})` : B.kind === 'conic' ? `conic-gradient(from ${B.angle}deg at 50% 50%, ${g.concat(c.bg1).join(',')})` : `linear-gradient(${B.angle}deg, ${g.join(',')})`;
+      const an = B.type === 'gradient' && B.animate && B.kind === 'linear'; L.base.style.backgroundColor = c.bg1; L.base.style.backgroundImage = gr || 'none'; L.base.style.backgroundSize = an ? '300% 300%' : 'auto'; L.base.style.animation = an ? 'bgShift 24s ease infinite' : 'none'; }
+    if (bg) { bg.style.filter = B.blur ? `blur(${B.blur}px)` : 'none'; bg.style.inset = B.blur ? `-${B.blur * 3}px` : '0'; bg.dataset.par = B.parallax ? '1' : ''; if (!B.parallax) bg.style.transform = ''; }
+    if (L.fx) { const Pp = [], Z = [], ln = 'color-mix(in srgb, var(--c-text) 9%, transparent)';
+      if (B.vignette) { Pp.push(`radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,${(B.vignette / 100 * .85).toFixed(2)}) 100%)`); Z.push('auto'); }
+      if (B.pattern === 'dots') { Pp.push(`radial-gradient(${ln} 1.2px, transparent 1.6px)`); Z.push('22px 22px'); }
+      if (B.pattern === 'grid') { Pp.push(`linear-gradient(${ln} 1px, transparent 1px)`, `linear-gradient(90deg, ${ln} 1px, transparent 1px)`); Z.push('44px 44px', '44px 44px'); }
+      if (B.pattern === 'lines') { Pp.push(`repeating-linear-gradient(45deg, ${ln} 0 1px, transparent 1px 16px)`); Z.push('auto'); }
+      if (B.pattern === 'scanlines') { Pp.push('repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px)'); Z.push('auto'); }
+      if (B.grain) { Pp.push(`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 ${(B.grain / 100 * 1.4).toFixed(2)} 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`); Z.push('160px 160px'); }
+      L.fx.style.backgroundImage = Pp.join(',') || 'none'; L.fx.style.backgroundSize = Z.join(',') || 'auto'; }
+    set('--d-weight', ty.weight); set('--d-track', ty.spacing / 100 + 'em'); set('--d-scale', ty.scale / 100);
+    set('--d-shadow', ty.glow ? `0 0 ${Math.round(ty.glow * .35)}px color-mix(in srgb, var(--c-accent) 80%, transparent), 0 0 ${ty.glow}px color-mix(in srgb, var(--c-accent) 55%, transparent)` : 'none');
+    holder.classList.toggle('align-left', lay.align === 'left');
+    [['showClock', 'hide-clock'], ['showDate', 'hide-date'], ['showBrand', 'hide-brand'], ['showDayProgress', 'hide-dayprog'], ['showUpNext', 'hide-upnext'], ['showToday', 'hide-today']].forEach(([k, cl]) => holder.classList.toggle(cl, lay[k] === false));
+    ['bar', 'segments', 'glow', 'hidden'].forEach((k) => holder.classList.toggle('prog-' + k, lay.progress === k)); set('--prog-h', lay.progressH + 'px');
+    const cid = isMain ? 'slCss' : 'slCssPv'; let ce = document.getElementById(cid); if (!ce) { ce = document.createElement('style'); ce.id = cid; document.head.appendChild(ce); }
+    ce.textContent = t.css ? (isMain ? t.css : `.preview-pane{${t.css}}`) : '';
+    return t; }
   const TT = { squash: ['one', 280], slideup: ['one', 330], slidedown: ['one', 330], fade: ['one', 400], blur: ['one', 400], zoom: ['one', 300], pop: ['one', 360], bounce: ['one', 500], spin: ['one', 500], glitch: ['one', 380], flicker: ['one', 550], rotational: ['two', 150, 200], odometer: ['two', 140, 200], flipcard: ['two', 150, 200], flipclock: ['card'] };
   const mkCh = (c) => { const e = document.createElement('span'); e.className = 'ch'; e.textContent = c; return e; };
   const cardHtml = (o, n) => `<b>${n}</b><span class="h t"><i>${n}</i></span><span class="h b"><i>${o}</i></span>`;
@@ -327,13 +400,13 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
   function validate(s) {
     if (!s || typeof s !== 'object' || !Array.isArray(s.periods) || !s.periods.length) throw new Error('Schedule needs a non-empty "periods" array.');
     for (const p of s.periods) {
-      if (!p.name || !p.start || !p.end || !Array.isArray(p.days)) throw new Error('Every period needs name, start, end and days.');
+      if (!p.name || !p.start || !p.end || (s.mode !== 'day' && !Array.isArray(p.days))) throw new Error('Every period needs name, start, end and days.');
       if (!/^\d{1,2}:\d{2}$/.test(p.start) || !/^\d{1,2}:\d{2}$/.test(p.end)) throw new Error(`"${p.name}" needs HH:MM times.`);
     } return true; }
   function periodsFor(s, d) {
     if ((s.skipDates || []).includes(dk(d))) return [];
     const k = DK[d.getDay()];
-    return s.periods.filter((p) => p.days.map((x) => x.toLowerCase().slice(0, 3)).includes(k)).map((p) => ({ ...p, startMin: mins(p.start), endMin: mins(p.end) })).sort((a, b) => a.startMin - b.startMin); }
+    return s.periods.filter((p) => s.mode === 'day' || (p.days || []).map((x) => x.toLowerCase().slice(0, 3)).includes(k)).map((p) => ({ ...p, startMin: mins(p.start), endMin: mins(p.end) })).sort((a, b) => a.startMin - b.startMin); }
   function nextDay(s, from) { for (let i = 1; i <= 14; i++) { const d = new Date(from); d.setDate(d.getDate() + i); d.setHours(0, 0, 0, 0); const p = periodsFor(s, d); if (p.length) { const st = new Date(d); st.setHours(0, p[0].startMin, 0, 0); return { first: p[0], start: st }; } } return null; }
   const at = (ref, m) => { const d = new Date(ref); d.setHours(0, m, 0, 0); return d; };
   function status(s, now) {
@@ -355,34 +428,34 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
 (function (g) {
   const R = (a, b) => Math.random() * (b - a) + a;
   class PS {
-    constructor(c, o) { this.c = c; this.x = c.getContext('2d'); this.p = []; this.dpr = Math.min(devicePixelRatio || 1, 2);
-      this.o = Object.assign({ type: 'none', color: '#E8A33D', color2: '#4FD1C5', density: 40, speed: 1 }, o);
+    constructor(c, o) { this.c = c; this.x = c.getContext('2d'); this.p = []; this.w = 1; this.h = 1; this.dpr = Math.min(devicePixelRatio || 1, 2);
+      this.o = Object.assign({ type: 'none', color: '#E8A33D', color2: '#4FD1C5', density: 40, speed: 1, custom: {} }, o);
       addEventListener('resize', () => this.resize()); this.resize(); }
-    setOptions(o) { const ch = o.type && o.type !== this.o.type; Object.assign(this.o, o); const c = this.o.custom || {}, k = Object.keys(c).map((n) => (n === 'image' ? (c[n] ? c[n].length : 0) : c[n])).join('|'), cc = k !== this._ck;
-      if (cc) { this._ck = k; if (c.image) { if (this._im !== c.image) { this._im = c.image; this.img = new Image(); this.img.src = c.image; } } else { this._im = null; this.img = null; } }
-      if (ch || cc || !this.p.length) this.seed(); else this.seed(true); }
-    resize() { const r = (this.c.parentElement || this.c).getBoundingClientRect(); this.w = Math.max(r.width, 1); this.h = Math.max(r.height, 1);
-      this.c.width = this.w * this.dpr; this.c.height = this.h * this.dpr; this.c.style.width = this.w + 'px'; this.c.style.height = this.h + 'px'; this.seed(); }
-    seed(keep) { const n = this.o.type === 'none' ? 0 : Math.round(this.o.density);
-      if (keep && this.p.length === n) return; this.p = []; for (let i = 0; i < n; i++) this.p.push(this.spawn(true)); }
+    /* Options are applied live. Only changing the particle TYPE rebuilds the field; density adds/removes particles; everything else is read every frame. */
+    setOptions(o) { const ch = o.type !== undefined && o.type !== this.o.type; Object.assign(this.o, o); const im = (this.o.custom || {}).image || null;
+      if (im !== this._im) { this._im = im; if (im) { this.img = new Image(); this.img.src = im; } else this.img = null; }
+      if (ch) this.p = []; this.fit(); }
+    fit() { const n = this.o.type === 'none' ? 0 : Math.round(this.o.density); while (this.p.length < n) this.p.push(this.spawn(true)); if (this.p.length > n) this.p.length = n; }
+    resize() { const r = (this.c.parentElement || this.c).getBoundingClientRect(), w = Math.max(r.width, 1), h = Math.max(r.height, 1), ow = this.w, oh = this.h;
+      this.c.width = w * this.dpr; this.c.height = h * this.dpr; this.c.style.width = w + 'px'; this.c.style.height = h + 'px'; this.w = w; this.h = h;
+      if (this.p.length && ow > 1 && oh > 1) for (const p of this.p) { p.x *= w / ow; p.y *= h / oh; }
+      this.fit(); }
     spawn(init) { const w = this.w, h = this.h, t = this.o.type;
       if (t === 'snow') return { x: R(0, w), y: init ? R(0, h) : -5, r: R(1.5, 3.5), vy: R(.3, 1), d: R(0, 6), o: R(.4, .9) };
       if (t === 'stars') return { x: R(0, w), y: R(0, h), r: R(.6, 2), o: R(.2, 1), tw: R(.005, .02), ph: R(0, 6) };
       if (t === 'bubbles') return { x: R(0, w), y: init ? R(0, h) : h + 10, r: R(3, 10), vy: R(.4, 1.2), d: R(0, 6), o: R(.15, .5) };
-      if (t === 'embers') return { x: R(0, w), y: init ? R(0, h) : h + 10, r: R(1, 2.6), vy: R(.5, 1.6), vx: R(-.4, .4), o: R(.3, .9), life: R(.6, 1) };
-      if (t === 'confetti') return { x: R(0, w), y: init ? R(0, h) : -10, r: R(3, 6), vy: R(.8, 2), vx: R(-.6, .6), rot: R(0, 6), vr: R(-.08, .08), c: Math.random() < .5 ? this.o.color : this.o.color2 };
-      if (t === 'custom') return this.mkc(init);
+      if (t === 'embers') return { x: R(0, w), y: init ? R(0, h) : h + 10, r: R(1, 2.6), vy: R(.5, 1.6), vx: R(-.4, .4), o: R(.3, .9), life: init ? R(.2, 1) : R(.6, 1) };
+      if (t === 'confetti') return { x: R(0, w), y: init ? R(0, h) : -10, r: R(3, 6), vy: R(.8, 2), vx: R(-.6, .6), rot: R(0, 6), vr: R(-.08, .08), ci: Math.random() < .5 ? 0 : 1 };
+      if (t === 'custom') return { x: R(0, w), y: R(0, h), r1: R(-1, 1), r2: R(-1, 1), sp: R(.4, 1.2), vx0: R(-.15, .15), vy0: R(-.1, .2), fx: R(-.4, .4), fy: R(-.4, .4), ci: Math.random() < .5 ? 0 : 1, d: R(0, 6), ph: R(0, 6), rot: R(0, 6.28) };
       return { x: R(0, w), y: R(0, h), r: R(1.2, 2.4), vx: R(-.3, .3), vy: R(-.3, .3), o: R(.2, 1), ph: R(0, 6) }; }
-    mkc(init) { const o = this.o, c = o.custom || {}, w = this.w, h = this.h, m = c.motion || 'fall', sv = c.sizeVar == null ? .5 : c.sizeVar, z = Math.max(2, (c.size || 10) * (1 + R(-1, 1) * sv)), sp = R(.4, 1.2);
-      const p = { x: R(0, w), y: R(0, h), s: z, rot: R(0, 6.28), vr: (c.spin || 0) * R(-.01, .01), d: R(0, 6), ph: R(0, 6), o: c.opacity == null ? .85 : c.opacity, col: Math.random() < .5 ? o.color : o.color2, vx: R(-.15, .15), vy: 0 };
-      if (m === 'fall') { p.vy = sp; if (!init) p.y = -z; } else if (m === 'rise') { p.vy = -sp; if (!init) p.y = h + z; } else if (m === 'drift') { p.vx = sp; p.vy = R(-.1, .2); if (!init) p.x = -z; } else { p.vx = R(-.4, .4); p.vy = R(-.4, .4); }
-      return p; }
-    drawc(p, sp, w, h) { const x = this.x, c = this.o.custom || {}, m = c.motion || 'fall', S = p.s;
-      p.d += .02; p.rot += p.vr * sp; p.ph += .04; p.x += (p.vx + Math.sin(p.d) * (c.wobble || 0) * .05) * sp; p.y += p.vy * sp;
-      if (m === 'float') { if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; p.vx += R(-.02, .02); p.vy += R(-.02, .02); }
-      else { if (p.y > h + S) p.y = -S; if (p.y < -S) p.y = h + S; if (p.x > w + S) p.x = -S; if (p.x < -S) p.x = w + S; }
-      x.globalAlpha = Math.max(0, p.o * (c.twinkle ? .55 + Math.sin(p.ph) * .45 : 1)); x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = x.strokeStyle = p.col;
-      if (c.glow) { x.shadowColor = p.col; x.shadowBlur = S * 1.2; }
+    drawc(p, sp, w, h) { const x = this.x, c = this.o.custom || {}, m = c.motion || 'fall', sv = c.sizeVar == null ? .5 : c.sizeVar, S = Math.max(2, (c.size || 10) * (1 + p.r1 * sv)), col = p.ci ? this.o.color2 : this.o.color;
+      let vx = p.vx0, vy = 0;
+      if (m === 'fall') vy = p.sp; else if (m === 'rise') vy = -p.sp; else if (m === 'drift') { vx = p.sp; vy = p.vy0; }
+      else { p.fx = Math.max(-.6, Math.min(.6, p.fx + R(-.02, .02))); p.fy = Math.max(-.6, Math.min(.6, p.fy + R(-.02, .02))); vx = p.fx; vy = p.fy; }
+      p.d += .02; p.ph += .04; p.rot += (c.spin || 0) * p.r2 * .01 * sp; p.x += (vx + Math.sin(p.d) * (c.wobble || 0) * .05) * sp; p.y += vy * sp;
+      if (p.y > h + S) p.y = -S; if (p.y < -S) p.y = h + S; if (p.x > w + S) p.x = -S; if (p.x < -S) p.x = w + S;
+      x.globalAlpha = Math.max(0, (c.opacity == null ? .85 : c.opacity) * (c.twinkle ? .55 + Math.sin(p.ph) * .45 : 1)); x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = x.strokeStyle = col;
+      if (c.glow) { x.shadowColor = col; x.shadowBlur = S * 1.2; }
       const sh = c.shape || 'circle'; x.beginPath();
       if (sh === 'circle') { x.arc(0, 0, S / 2, 0, 7); x.fill(); }
       else if (sh === 'square') x.fillRect(-S / 2, -S / 2, S, S);
@@ -392,19 +465,19 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
       else if (sh === 'ring') { x.lineWidth = Math.max(1, S / 8); x.arc(0, 0, S / 2, 0, 7); x.stroke(); }
       else if (sh === 'glyph') { x.font = S * 1.3 + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.glyph || '✦', 0, 0); }
       else if (sh === 'image' && this.img && this.img.complete && this.img.naturalWidth) x.drawImage(this.img, -S / 2, -S / 2, S, S * this.img.naturalHeight / this.img.naturalWidth); }
-    step() { const { type: t, speed: s, color: col } = this.o, x = this.x, w = this.w, h = this.h;
+    step() { const { type: t, speed: s, color: col, color2: col2 } = this.o, x = this.x, w = this.w, h = this.h;
       x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.clearRect(0, 0, w, h); if (t === 'none') return;
       for (const p of this.p) { x.save(); x.fillStyle = col; x.strokeStyle = col;
         if (t === 'snow') { p.d += .01; p.y += p.vy * s; p.x += Math.sin(p.d) * .4; if (p.y > h + 5) { p.y = -5; p.x = R(0, w); } x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
         else if (t === 'stars') { p.ph += p.tw; x.globalAlpha = .5 + Math.sin(p.ph) * .5 * p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
         else if (t === 'bubbles') { p.d += .02; p.y -= p.vy * s; p.x += Math.sin(p.d) * .5; if (p.y < -10) { p.y = h + 10; p.x = R(0, w); } x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.stroke(); }
         else if (t === 'embers') { p.y -= p.vy * s; p.x += p.vx * s; p.life -= .003 * s; if (p.life <= 0 || p.y < -10) Object.assign(p, this.spawn(false)); x.globalAlpha = Math.max(p.life, 0) * p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
-        else if (t === 'confetti') { p.y += p.vy * s; p.x += p.vx * s; p.rot += p.vr; if (p.y > h + 10) { p.y = -10; p.x = R(0, w); } x.globalAlpha = .85; x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * .6); }
+        else if (t === 'confetti') { p.y += p.vy * s; p.x += p.vx * s; p.rot += p.vr; if (p.y > h + 10) { p.y = -10; p.x = R(0, w); } x.globalAlpha = .85; x.translate(p.x, p.y); x.rotate(p.rot); x.fillStyle = p.ci ? col2 : col; x.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * .6); }
         else if (t === 'custom') this.drawc(p, s, w, h);
         else { p.ph += .02; p.x += p.vx * s; p.y += p.vy * s; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; x.globalAlpha = Math.max(.3 + Math.sin(p.ph) * .5 * p.o, 0); x.shadowColor = col; x.shadowBlur = 6; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
         x.restore(); } }
     start() { if (this.run) return; this.run = true; const l = () => { if (!this.run) return; this.step(); this.raf = requestAnimationFrame(l); }; l(); }
-    stop() { this.run = false; cancelAnimationFrame(this.raf); this.x.clearRect(0, 0, this.w, this.h); }
+    stop() { this.run = false; cancelAnimationFrame(this.raf); this.x.setTransform(1, 0, 0, 1, 0, 0); this.x.clearRect(0, 0, this.c.width, this.c.height); }
   }
   g.SchedulistParticles = PS;
 })(window);
@@ -415,7 +488,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
   const el = (id) => document.getElementById(id);
   let ps;
   const load = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  function persist() { if (!st.prefs.persist) return; try { localStorage.setItem(K.s, JSON.stringify(st.schedule)); localStorage.setItem('schedulist.schedules', JSON.stringify({ list: st.list, idx: st.idx })); localStorage.setItem(K.t, JSON.stringify(st.theme)); localStorage.setItem(K.p, JSON.stringify(st.prefs)); } catch (e) {} }
+  function persist() { if (!st.prefs.persist) return; try { localStorage.setItem(K.s, JSON.stringify(st.schedule)); localStorage.setItem('schedulist.schedules', JSON.stringify({ list: st.list, idx: st.idx })); localStorage.setItem('schedulist.renames', JSON.stringify(st.renames || {})); localStorage.setItem(K.t, JSON.stringify(st.theme)); localStorage.setItem(K.p, JSON.stringify(st.prefs)); } catch (e) {} }
   function applyThemeUI() {
     const t = S.applyTheme(st.theme); st.tickStyle = t.tick.style; st.tickOnly = !!t.tick.onlyChanged; st.events = t.events;
     const on = st.prefs.particles === null ? t.particles.enabled : st.prefs.particles;
@@ -432,13 +505,29 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
     return S.formatDuration(ms); }
   function clockStr(n) { let h = n.getHours(); const p = (x) => String(x).padStart(2, '0'); let suf = ''; if (st.prefs.use12h) { suf = h >= 12 ? ' PM' : ' AM'; h = h % 12 || 12; } return `${st.prefs.use12h ? h : p(h)}:${p(n.getMinutes())}:${p(n.getSeconds())}${suf}`; }
   function rows(now) {
-    const P = S.periodsForDate(st.schedule, now), box = el('todayRows'); el('scheduleName').textContent = st.schedule.name || 'schedule'; box.innerHTML = '';
+    const P = S.periodsForDate(view(), now), box = el('todayRows'); el('scheduleName').textContent = st.schedule.name || 'schedule'; box.innerHTML = '';
     if (!P.length) { box.innerHTML = '<div class="today-row"><span></span><span class="n">No periods scheduled today.</span></div>'; return; }
     const nm = now.getHours() * 60 + now.getMinutes();
     P.forEach((p) => { const r = document.createElement('div'); r.className = 'today-row' + (nm >= p.startMin && nm < p.endMin ? ' current' : '') + (nm >= p.endMin ? ' done' : '');
-      if (p.color) r.style.borderLeftColor = p.color; r.innerHTML = `<span class="t">${p.start}–${p.end}</span><span class="n">${p.name}</span><span class="k">${p.kind || ''}</span>`; box.appendChild(r); });
+      if (p.color) r.style.borderLeftColor = p.color; r.dataset.key = pkey(p); r.dataset.orig = p.orig || p.name; r.innerHTML = `<span class="t">${p.start}–${p.end}</span><span class="n" data-name="${esc(p.name)}" title="${p.orig ? 'Renamed from “' + esc(p.orig) + '” — double-click to edit' : 'Double-click to rename (just for you)'}">${esc(p.name)}${p.orig ? '<i class="rnd">✎</i>' : ''}</span><span class="k">${p.kind || ''}</span><button class="rn" title="Rename (just for you)">✎</button>`; box.appendChild(r); });
   }
   const LABEL = { 'in-class': 'NOW IN SESSION', passing: 'PASSING PERIOD', 'before-school': 'BEFORE SCHOOL', 'after-school': 'SCHOOL’S OUT', 'no-school': 'NO SCHOOL TODAY' };
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rid = () => Math.random().toString(36).slice(2, 8);
+  const ensureIds = () => st.list.forEach((x) => { if (!x.id) x.id = rid(); });
+  const pkey = (p) => p.start + '-' + p.end + '|' + (p.orig || p.name);
+  /* personal renames are a display layer: the schedule object (and its JSON) is never touched unless you write them in */
+  function view() { const s0 = st.schedule, rn = st.renames && st.renames[s0.id]; if (!rn || !Object.keys(rn).length) return s0; return Object.assign({}, s0, { periods: s0.periods.map((p) => { const n = rn[p.start + '-' + p.end + '|' + p.name]; return n ? Object.assign({}, p, { name: n, orig: p.name }) : p; }) }); }
+  function fillQuick() { const q = el('quickSched'); if (!q) return; q.style.display = st.list.length > 1 ? '' : 'none'; q.innerHTML = st.list.map((x, i) => `<option value="${i}"${i === st.idx ? ' selected' : ''}>${i < 9 ? (i + 1) + ' · ' : ''}${esc(x.name || 'Untitled')}</option>`).join(''); }
+  function setName(key, orig, val) { const id = st.schedule.id, m = (st.renames[id] = st.renames[id] || {}); val = (val || '').trim(); if (!val || val === orig) delete m[key]; else m[key] = val; if (!Object.keys(m).length) delete st.renames[id]; persist(); st.lastKey = null; el('todayRows').dataset.day = ''; renderRenames(); tick(); }
+  function renderRenames() { const box = el('renameList'); if (!box) return; const m = st.renames[st.schedule.id] || {}, ks = Object.keys(m);
+    box.innerHTML = ks.length ? ks.map((k) => `<div class="rn-row"><span><s>${esc(k.split('|')[1])}</s> → <b>${esc(m[k])}</b></span><button class="btn small" data-rnreset="${esc(k)}">Reset</button></div>`).join('') : '<div class="hint">No personal names yet — double-click a period in Today’s list.</div>';
+    el('commitRn').disabled = el('resetRn').disabled = !ks.length; }
+  function commitRn() { const id = st.schedule.id, m = st.renames[id] || {}; st.schedule.periods.forEach((p) => { const n = m[p.start + '-' + p.end + '|' + p.name]; if (n) p.name = n; }); delete st.renames[id]; persist(); st.lastKey = null; el('todayRows').dataset.day = ''; renderRenames(); tick(); S.toast('Names written into the schedule ✓'); }
+  function exportSched() { const src = st.prefs.exportRn ? view() : st.schedule; return Object.assign({}, src, { periods: src.periods.map((p) => { const c = Object.assign({}, p); delete c.orig; return c; }) }); }
+  function editName(row) { const n = row.querySelector('.n'), key = row.dataset.key, orig = row.dataset.orig, cur = n.dataset.name; n.innerHTML = '<input class="rn-in" type="text" maxlength="60">'; const i = n.firstChild; i.value = cur; i.focus(); i.select(); let done = false;
+    const fin = (ok) => { if (done) return; done = true; const v = i.value; n.textContent = v; if (ok) setName(key, orig, v); else { el('todayRows').dataset.day = ''; rows(new Date()); } };
+    i.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') fin(true); if (e.key === 'Escape') fin(false); }; i.onblur = () => fin(true); }
   const fire = (id) => { if (st.quiet || st.prefs.fx === false) return; const e = (st.events || {})[id]; if (e && e.on) S.runEvent(e, document.body); };
   function runEvents(now, s, changed, pv) {
     const mk = [now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes()].join('-');
@@ -458,7 +547,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
 
   function tick() {
     const now = new Date(); el('clockTime').textContent = clockStr(now); el('clockDate').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-    const s = S.computeStatus(st.schedule, now), key = s.state + (s.current ? s.current.name + s.current.start : s.next ? s.next.name : '');
+    const s = S.computeStatus(view(), now), key = s.state + (s.current ? s.current.name + s.current.start : s.next ? s.next.name : '');
     const changed = st.lastKey !== null && st.lastKey !== key; st.lastKey = key;
     el('stateStrip').textContent = LABEL[s.state]; const un = el('upNext'), board = document.querySelector('.board'); let html = '—', pct = 0; un.style.visibility = 'hidden';
     if (s.state === 'in-class') { el('periodName').innerHTML = s.current.name + (s.current.note ? `<span class="pnote">${s.current.note}</span>` : ''); html = fmt(s.remainingMs) + '<span class="unit">left</span>'; pct = s.progress * 100;
@@ -468,7 +557,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
     else if (s.next) { el('periodName').innerHTML = `Next class: ${s.next.name} <span class="dim">· ${s.nextDate.toLocaleDateString(undefined, { weekday: 'long' })}</span>`; html = fmt(s.remainingMs) + '<span class="unit">until next class</span>'; }
     else el('periodName').textContent = 'No upcoming classes found';
     el('progressFill').style.width = pct.toFixed(2) + '%';
-    const P = S.periodsForDate(st.schedule, now), nmin = now.getHours() * 60 + now.getMinutes();
+    const P = S.periodsForDate(view(), now), nmin = now.getHours() * 60 + now.getMinutes();
     if (P.length) { const a = P[0].startMin, z = Math.max(...P.map((p) => p.endMin)); el('dayFill').style.width = Math.max(0, Math.min(100, (nmin - a) / (z - a) * 100)).toFixed(1) + '%'; el('dayStat').textContent = P.filter((p) => p.endMin <= nmin).length + ' of ' + P.length + ' done'; } else { el('dayFill').style.width = '0%'; el('dayStat').textContent = 'No classes today'; }
     const up = P.filter((p) => p.startMin > nmin).slice(0, 3);
     el('upList').innerHTML = up.length ? '<span class="upl-l">UP NEXT</span>' + up.map((p, i) => `<span class="upc${i ? '' : ' first'}" style="--pc:${p.color || 'var(--c-accent2)'}"><b>${p.start}</b>${p.name}</span>`).join('') : '';
@@ -480,31 +569,36 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
     if (st.prefs.tick) S.playTick();
     if (changed) { if (st.prefs.chime) { const c = S.mergeTheme(st.theme).sounds.classChange; if (c) new Audio(c).play().catch(() => {}); else S.playChime(); }
       if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(s.current ? s.current.name : s.next ? 'Up next: ' + s.next.name : 'Schedulist', { silent: true }); } catch (e) {} } }
-    const el2 = el('todayRows'); if (now.getSeconds() === 0 || el2.dataset.day !== String(now.getDate())) { rows(now); el2.dataset.day = String(now.getDate()); }
+    const el2 = el('todayRows'); if ((now.getSeconds() === 0 || el2.dataset.day !== String(now.getDate())) && !document.querySelector('.rn-in')) { rows(now); el2.dataset.day = String(now.getDate()); }
   }
-  const sync = () => { el('schedSel').innerHTML = st.list.map((x, i) => `<option value="${i}"${i === st.idx ? ' selected' : ''}>${(x.name || 'untitled').replace(/</g, '&lt;')}</option>`).join(''); el('toggleFx').checked = st.prefs.fx !== false; el('toggleParticles').checked = st.prefs.particles === null ? st.theme.particles.enabled : st.prefs.particles; el('toggleTick').checked = st.prefs.tick; el('toggleChime').checked = st.prefs.chime; el('toggle12h').checked = st.prefs.use12h; el('formatSel').value = st.prefs.format; el('togglePersist').checked = st.prefs.persist; const g = 'Notification' in window && Notification.permission === 'granted'; el('notifBtn').textContent = g ? 'Enabled' : 'Enable'; el('notifBtn').disabled = g; };
+  const sync = () => { el('schedSel').innerHTML = st.list.map((x, i) => `<option value="${i}"${i === st.idx ? ' selected' : ''}>${(x.name || 'untitled').replace(/</g, '&lt;')}</option>`).join(''); el('toggleFx').checked = st.prefs.fx !== false; renderRenames(); el('toggleExportRn').checked = !!st.prefs.exportRn; fillQuick(); el('toggleParticles').checked = st.prefs.particles === null ? st.theme.particles.enabled : st.prefs.particles; el('toggleTick').checked = st.prefs.tick; el('toggleChime').checked = st.prefs.chime; el('toggle12h').checked = st.prefs.use12h; el('formatSel').value = st.prefs.format; el('togglePersist').checked = st.prefs.persist; const g = 'Notification' in window && Notification.permission === 'granted'; el('notifBtn').textContent = g ? 'Enabled' : 'Enable'; el('notifBtn').disabled = g; };
   const openM = () => { el('modalBackdrop').classList.add('open'); sync(); }, closeM = () => el('modalBackdrop').classList.remove('open');
   const dl = (o, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: 'application/json' })); a.download = n; a.click(); };
   const kiosk = () => { document.body.classList.toggle('kiosk'); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
   function readJSON(file, ok, msgId) { const m = el(msgId); file.text().then((t) => { try { ok(JSON.parse(t)); m.classList.remove('err'); } catch (e) { m.textContent = 'Could not load: ' + e.message; m.classList.add('err'); } }); }
   function wire() {
     el('settingsBtn').onclick = openM; el('closeModalBtn').onclick = closeM; el('modalBackdrop').onclick = (e) => { if (e.target === el('modalBackdrop')) closeM(); }; el('fullscreenBtn').onclick = kiosk;
-    document.addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'f') kiosk(); if (e.key === 's') openM(); if (e.key === 'Escape') closeM(); });
+    document.addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (/^[1-9]$/.test(e.key) && st.list[+e.key - 1] && !document.querySelector('.ed-backdrop,#bldr')) { S.app.setList(st.list, +e.key - 1); S.toast('Schedule: ' + (st.list[+e.key - 1].name || 'Untitled')); } if (e.key === 'f') kiosk(); if (e.key === 's') openM(); if (e.key === 'Escape') closeM(); });
     el('scheduleFile').onchange = (e) => { const f = e.target.files[0]; if (f) readJSON(f, (j) => { S.validateSchedule(j); S.app.setSchedule(j); el('scheduleMsg').textContent = `Loaded “${j.name || 'schedule'}” (${j.periods.length} periods).`; sync(); }, 'scheduleMsg'); e.target.value = ''; };
     el('loadSampleScheduleBtn').onclick = () => { S.app.setSchedule(S.sampleSchedule()); el('scheduleMsg').textContent = 'Sample loaded.'; sync(); };
-    el('downloadScheduleBtn').onclick = () => dl(st.schedule, (st.schedule.name || 'schedule').replace(/\s+/g, '-').toLowerCase() + '.json');
+    el('downloadScheduleBtn').onclick = () => dl(exportSched(), (st.schedule.name || 'schedule').replace(/\s+/g, '-').toLowerCase() + '.json');
     el('themeFile').onchange = (e) => { const f = e.target.files[0]; if (f) readJSON(f, (j) => { st.theme = S.mergeTheme(j); el('themeMsg').textContent = `Loaded “${st.theme.name}”.`; applyThemeUI(); persist(); }, 'themeMsg'); e.target.value = ''; };
     el('openBuilderBtn').onclick = () => S.openBuilder();
-    [['toggleParticles', 'particles', 1], ['toggleTick', 'tick'], ['toggleFx', 'fx'], ['toggleChime', 'chime'], ['toggle12h', 'use12h'], ['togglePersist', 'persist']].forEach(([id, k, th]) => { el(id).onchange = (e) => { st.prefs[k] = e.target.checked; if (th) applyThemeUI(); persist(); }; });
+    [['toggleParticles', 'particles', 1], ['toggleTick', 'tick'], ['toggleFx', 'fx'], ['toggleExportRn', 'exportRn'], ['toggleChime', 'chime'], ['toggle12h', 'use12h'], ['togglePersist', 'persist']].forEach(([id, k, th]) => { el(id).onchange = (e) => { st.prefs[k] = e.target.checked; if (th) applyThemeUI(); persist(); }; });
     el('schedSel').onchange = (e) => S.app.setList(st.list, +e.target.value);
+    el('quickSched').onchange = (e) => { S.app.setList(st.list, +e.target.value); e.target.blur(); };
+    el('commitRn').onclick = commitRn; el('resetRn').onclick = () => { delete st.renames[st.schedule.id]; persist(); st.lastKey = null; el('todayRows').dataset.day = ''; renderRenames(); tick(); };
+    el('renameList').onclick = (e) => { const b = e.target.closest('[data-rnreset]'); if (b) setName(b.dataset.rnreset, '', ''); };
+    el('todayRows').addEventListener('dblclick', (e) => { const n = e.target.closest('.n'); if (n && n.parentElement.dataset.key) editName(n.parentElement); });
+    el('todayRows').addEventListener('click', (e) => { const b = e.target.closest('.rn'); if (b) editName(b.closest('.today-row')); });
     el('formatSel').onchange = (e) => { st.prefs.format = e.target.value; persist(); tick(); };
     el('notifBtn').onclick = () => 'Notification' in window && Notification.requestPermission().then(sync);
     el('musicBtn').onclick = () => { const a = el('musicAudio'); if (a.paused) a.play().catch(() => {}); else a.pause(); setTimeout(() => (el('musicBtn').textContent = a.paused ? 'Play music' : 'Pause music'), 50); };
   }
   document.addEventListener('DOMContentLoaded', () => {
-    Object.assign(st.prefs, load(K.p) || {}); const L = load('schedulist.schedules'); st.list = L && Array.isArray(L.list) && L.list.length ? L.list : [load(K.s) || S.sampleSchedule()]; st.idx = L && L.list ? Math.min(L.idx || 0, st.list.length - 1) : 0; st.schedule = st.list[st.idx]; if (load(K.t)) st.theme = load(K.t);
-    S.app = { getTheme: () => st.theme, setTheme: (t) => { st.theme = S.mergeTheme(t); applyThemeUI(); persist(); }, getSchedule: () => st.schedule, getList: () => st.list, getIndex: () => st.idx, setList: (l, i) => { st.list = l; st.idx = Math.max(0, Math.min(i, l.length - 1)); st.schedule = st.list[st.idx]; st.lastKey = null; el('todayRows').dataset.day = ''; persist(); tick(); }, setSchedule: (x) => { st.list[st.idx] = x; st.schedule = x; st.lastKey = null; el('todayRows').dataset.day = ''; persist(); tick(); } };
-    ps = new window.SchedulistParticles(el('particleCanvas'), { type: 'none' }); applyThemeUI(); wire(); tick(); setInterval(tick, 1000);
+    Object.assign(st.prefs, load(K.p) || {}); const L = load('schedulist.schedules'); st.list = L && Array.isArray(L.list) && L.list.length ? L.list : [load(K.s) || S.sampleSchedule()]; st.idx = L && L.list ? Math.min(L.idx || 0, st.list.length - 1) : 0; st.schedule = st.list[st.idx]; ensureIds(); st.renames = load('schedulist.renames') || {}; if (load(K.t)) st.theme = load(K.t);
+    S.app = { getTheme: () => st.theme, setTheme: (t) => { st.theme = S.mergeTheme(t); applyThemeUI(); persist(); }, getSchedule: () => st.schedule, getList: () => st.list, getIndex: () => st.idx, setList: (l, i) => { st.list = l; st.idx = Math.max(0, Math.min(i, l.length - 1)); st.schedule = st.list[st.idx]; ensureIds(); fillQuick(); st.lastKey = null; el('todayRows').dataset.day = ''; persist(); tick(); }, setSchedule: (x) => { st.list[st.idx] = x; st.schedule = x; ensureIds(); fillQuick(); st.lastKey = null; el('todayRows').dataset.day = ''; persist(); tick(); } };
+    ps = new window.SchedulistParticles(el('particleCanvas'), { type: 'none' }); applyThemeUI(); wire(); fillQuick(); tick(); setInterval(tick, 1000);
   });
 })();
 ;
@@ -518,7 +612,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
   const mins = (t) => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
   const hhmm = (n) => String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(((n % 60) + 60) % 60).padStart(2, '0');
   const $ = (q) => root.querySelector(q), cur = () => list[idx], today = () => S.DAY_KEYS[new Date().getDay()];
-  const onDay = (p) => (p.days || []).includes(day);
+  const isDay = () => cur().mode === 'day', rid = () => Math.random().toString(36).slice(2, 8), onDay = (p) => isDay() || (p.days || []).includes(day);
   const dayList = () => cur().periods.map((p, i) => ({ p, i })).filter(({ p }) => onDay(p) || !(p.days || []).length);
   function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2000); setTimeout(() => t.remove(), 2600); }
   S.toast = toast;
@@ -526,12 +620,12 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
   const TPL = `<div class="ed" role="dialog" aria-label="Schedule editor">
     <div class="ed-head"><div class="ed-sched"><select id="edSel" class="ed-in" title="Switch schedule"></select>
       <button class="icon-btn" data-act="newsched" title="New schedule">＋</button><button class="icon-btn" data-act="dupsched" title="Duplicate schedule">⧉</button><button class="icon-btn danger" data-act="delsched" title="Delete this schedule">✕</button></div>
-      <input class="ed-name" data-top="name" placeholder="Schedule name"><button class="btn small" data-act="export">Export</button><button class="btn small" data-act="cancel" id="edCancel">Cancel</button><button class="btn primary small" data-act="save">Save &amp; apply</button></div>
+      <input class="ed-name" data-top="name" placeholder="Schedule name"><div class="seg ed-type" id="edType" title="Weekly = different periods on different weekdays. Single day = one schedule you choose yourself (A day, B day, early release…)"><button data-act="mode" data-m="week">Weekly</button><button data-act="mode" data-m="day">Single day</button></div><button class="btn small" data-act="export">Export</button><button class="btn small" data-act="cancel" id="edCancel">Cancel</button><button class="btn primary small" data-act="save">Save &amp; apply</button></div>
     <div class="ed-body">
       <div class="ed-tabs" id="edTabs"></div>
       <div><div class="ed-tl-top"><span class="ed-h">TIMELINE · drag on empty space to create a period, click a block to edit it</span><span class="ed-sum" id="edSum"></span></div><div class="ed-tl" id="edTl"></div></div>
       <div class="ed-warn" id="edWarn"></div>
-      <div class="ed-bar"><button class="btn primary" data-act="add">＋ Add period</button><button class="btn" data-act="addbreak">＋ Add break</button><button class="btn small" data-act="sort">Sort by time</button><span class="ed-sp"></span><span class="ed-h">ALSO RUN THIS DAY ON</span><div class="ed-days" id="edCopy"></div></div>
+      <div class="ed-bar"><button class="btn primary" data-act="add">＋ Add period</button><button class="btn" data-act="addbreak">＋ Add break</button><button class="btn small" data-act="sort">Sort by time</button><span class="ed-sp"></span><span id="edCw" class="ed-cw"><span class="ed-h">ALSO RUN THIS DAY ON</span><div class="ed-days" id="edCopy"></div></span></div>
       <div id="edList" class="ed-list"></div>
       <details class="ed-skip"><summary>No-school dates <i id="edSkipN"></i></summary><div class="ed-skip-row"><input type="date" id="edSkipDate" class="ed-in"><button class="btn small" data-act="addskip">Add date</button></div><div id="edSkips" class="ed-chips"></div></details>
     </div><div class="ed-toast" id="edToast"></div></div>`;
@@ -556,12 +650,12 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
         <input class="ed-in" type="time" data-i="${i}" data-f="start" value="${esc(p.start)}"><span class="ed-dash">→</span><input class="ed-in" type="time" data-i="${i}" data-f="end" value="${esc(p.end)}"><span class="ed-dur" data-dur="${i}">${dur > 0 ? dur + ' min' : '—'}</span>
         <select class="ed-in" data-i="${i}" data-f="kind"><option value="class"${p.kind !== 'break' ? ' selected' : ''}>class</option><option value="break"${p.kind === 'break' ? ' selected' : ''}>break</option></select>
         <button class="icon-btn" data-act="dup" data-i="${i}" title="Duplicate">⧉</button><button class="icon-btn danger" data-act="del" data-i="${i}" title="Delete period">✕</button></div>
-      <div class="ed-r2"><div class="ed-days">${days}</div><div class="ed-sws">${sw}<button class="ed-sw none${p.color ? '' : ' on'}" data-act="color" data-i="${i}" data-c="" title="Use theme accent">∅</button><input type="color" class="ed-cp" data-i="${i}" data-f="color" value="${/^#/.test(p.color || '') ? p.color : '#E8A33D'}" title="Custom color"></div>
+      <div class="ed-r2">${isDay() ? '' : `<div class="ed-days">${days}</div>`}<div class="ed-sws">${sw}<button class="ed-sw none${p.color ? '' : ' on'}" data-act="color" data-i="${i}" data-c="" title="Use theme accent">∅</button><input type="color" class="ed-cp" data-i="${i}" data-f="color" value="${/^#/.test(p.color || '') ? p.color : '#E8A33D'}" title="Custom color"></div>
         <input class="ed-in grow" data-i="${i}" data-f="note" value="${esc(p.note)}" placeholder="Note — room, teacher…"></div></div>`;
   }
   function renderAll() {
     const sch = cur(); sch.skipDates = sch.skipDates || [];
-    $('#edSel').innerHTML = list.map((x, i) => `<option value="${i}"${i === idx ? ' selected' : ''}>${esc(x.name || 'Untitled')}</option>`).join('');
+    $('#edSel').innerHTML = list.map((x, i) => `<option value="${i}"${i === idx ? ' selected' : ''}>${esc(x.name || 'Untitled')}${x.mode === 'day' ? ' · day' : ''}</option>`).join('');
     $('[data-top=name]').value = sch.name || '';
     $('#edTabs').innerHTML = DAYS.map((d) => `<button class="ed-tab${d === day ? ' on' : ''}${d === today() ? ' today' : ''}" data-act="day" data-d="${d}">${DN[d]}<i>${sch.periods.filter((p) => (p.days || []).includes(d)).length}</i></button>`).join('');
     const dl = dayList();
@@ -570,6 +664,9 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
     $('#edSkipN').textContent = sch.skipDates.length ? '(' + sch.skipDates.length + ')' : '';
     const ps = dl.map((x) => x.p);
     $('#edCopy').innerHTML = DAYS.filter((d) => d !== day).map((d) => `<button class="ed-day${ps.length && ps.every((p) => (p.days || []).includes(d)) ? ' on' : ''}" data-act="copyday" data-d="${d}" title="${DN[d]}">${DL[d]}</button>`).join('');
+    const dm = isDay(); $('#edCw').style.display = dm ? 'none' : '';
+    if (dm) { $('#edTabs').innerHTML = '<div class="ed-daynote"><b>Single-day schedule.</b> It isn’t tied to a weekday — you choose it from the schedule switcher on the main screen (or press its number key) on the days you want it.</div>'; const em = $('.ed-empty'); if (em) em.querySelector('span').textContent = 'No periods yet'; }
+    [...$('#edType').children].forEach((b) => b.classList.toggle('on', b.dataset.m === (dm ? 'day' : 'week')));
     meta();
   }
   function meta() {
@@ -578,7 +675,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
     view = { lo, span: hi - lo }; let h = '';
     for (let t = lo; t <= hi; t += 60) h += `<span class="ed-tick" style="left:${((t - lo) / view.span) * 100}%">${hhmm(t)}</span>`;
     ps.forEach(({ p, i }) => { const l = ((mins(p.start) - lo) / view.span) * 100, w = ((mins(p.end) - mins(p.start)) / view.span) * 100; if (w > 0) h += `<div class="ed-blk${p.kind === 'break' ? ' brk' : ''}${sel === i ? ' sel' : ''}" data-blk="${i}" style="left:${l}%;width:${w}%;--pc:${p.color || 'var(--c-accent)'}" title="${esc(p.name)} ${p.start}–${p.end}"><span>${esc(p.name)}</span></div>`; });
-    if (day === today()) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (m >= lo && m <= hi) h += `<div class="ed-now" style="left:${((m - lo) / view.span) * 100}%"></div>`; }
+    if (isDay() || day === today()) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); if (m >= lo && m <= hi) h += `<div class="ed-now" style="left:${((m - lo) / view.span) * 100}%"></div>`; }
     $('#edTl').innerHTML = h;
     $('#edSum').textContent = ps.length ? ps.length + (ps.length === 1 ? ' period · ' : ' periods · ') + hhmm(Math.min(...ps.map(({ p }) => mins(p.start)))) + '–' + hhmm(Math.max(...ps.map(({ p }) => mins(p.end)))) : 'Empty day';
     const w = [];
@@ -588,7 +685,7 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
   }
   const sortP = () => cur().periods.sort((a, b) => mins(a.start) - mins(b.start));
   function create(start, end, name, kind) {
-    const o = { name: name || 'Period ' + (dayList().filter(({ p }) => p.kind !== 'break').length + 1), start, end, days: [day], kind: kind || 'class' };
+    const o = { name: name || 'Period ' + (dayList().filter(({ p }) => p.kind !== 'break').length + 1), start, end, days: isDay() ? DAYS.slice() : [day], kind: kind || 'class' };
     cur().periods.push(o); sortP(); sel = cur().periods.indexOf(o); dirty = true; renderAll();
     const c = $(`[data-card="${sel}"]`); if (c) { c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const n = c.querySelector('[data-f=name]'); n.focus(); n.select(); }
   }
@@ -624,13 +721,16 @@ input[type=range]{width:100%;accent-color:#E8A33D}.rv{float:right;font-size:12px
     if (act === 'add') { const le = lastEnd(); create(hhmm(le == null ? 480 : le + 5), hhmm((le == null ? 480 : le + 5) + 50)); return; }
     if (act === 'addbreak') { const le = lastEnd(); create(hhmm(le == null ? 600 : le), hhmm((le == null ? 600 : le) + 10), 'Break', 'break'); return; }
     if (act === 'sort') sortP();
+    if (act === 'mode') { const m = b.dataset.m; if (m !== (sch.mode === 'day' ? 'day' : 'week')) { const old = { mode: sch.mode, periods: JSON.parse(JSON.stringify(P)) }, undo = () => { sch.mode = old.mode; sch.periods = old.periods; renderAll(); };
+      if (m === 'day') { sch.mode = 'day'; sch.periods = P.filter((p) => (p.days || []).includes(day)); sch.periods.forEach((p) => { p.days = DAYS.slice(); }); edToast('Now a single-day schedule — kept the ' + sch.periods.length + ' periods from ' + DN[day], undo); }
+      else { sch.mode = 'week'; P.forEach((p) => { p.days = ['mon', 'tue', 'wed', 'thu', 'fri']; }); edToast('Now a weekly schedule (Mon–Fri)', undo); } } }
     if (act === 'pd') { const p = P[i], d = b.dataset.d; p.days = p.days || []; p.days = p.days.includes(d) ? p.days.filter((x) => x !== d) : p.days.concat(d); }
     if (act === 'color') { if (b.dataset.c) P[i].color = b.dataset.c; else delete P[i].color; }
     if (act === 'dup') { P.splice(i + 1, 0, JSON.parse(JSON.stringify(P[i]))); sel = i + 1; }
     if (act === 'del') { const r = P.splice(i, 1)[0]; sel = -1; edToast('Deleted “' + (r.name || 'Untitled') + '”', () => { P.splice(i, 0, r); renderAll(); }); }
     if (act === 'copyday') { const ps = dayList().map((x) => x.p), d = b.dataset.d, all = ps.every((p) => (p.days || []).includes(d)); ps.forEach((p) => { p.days = p.days || []; p.days = all ? p.days.filter((x) => x !== d) : p.days.includes(d) ? p.days : p.days.concat(d); }); }
-    if (act === 'newsched') { list.push({ name: 'New schedule', skipDates: [], periods: [] }); idx = list.length - 1; sel = -1; edToast('New schedule created — add periods below'); }
-    if (act === 'dupsched') { const c = JSON.parse(JSON.stringify(sch)); c.name += ' copy'; list.splice(idx + 1, 0, c); idx++; sel = -1; }
+    if (act === 'newsched') { list.push({ id: rid(), name: 'New day schedule', mode: 'day', skipDates: [], periods: [] }); idx = list.length - 1; sel = -1; edToast('New single-day schedule — add periods below. Switch to Weekly at the top if you prefer.'); }
+    if (act === 'dupsched') { const c = JSON.parse(JSON.stringify(sch)); c.name += ' copy'; c.id = rid(); list.splice(idx + 1, 0, c); idx++; sel = -1; }
     if (act === 'delsched') { if (list.length < 2) return edToast('Keep at least one schedule'); const r = list.splice(idx, 1)[0], at = idx; idx = Math.min(idx, list.length - 1); sel = -1; edToast('Deleted schedule “' + (r.name || 'Untitled') + '”', () => { list.splice(at, 0, r); idx = at; renderAll(); }); }
     if (act === 'addskip') { const v = $('#edSkipDate').value; if (v && !sch.skipDates.includes(v)) sch.skipDates.push(v), sch.skipDates.sort(); }
     if (act === 'delskip') sch.skipDates.splice(i, 1);
@@ -667,13 +767,22 @@ window.Schedulist.openBuilderInto = function (root, closeFn) {
   const file = (p, l, acc) => `<div class="drop" data-drop="${p}">${l}<input type="file" accept="${acc}" data-file="${p}"></div>` + (acc.indexOf('audio') === 0 ? `<audio controls data-aud="${p}" style="display:none;height:30px;margin-top:6px;max-width:100%"></audio>` : '');
   const optsOf = (arr) => arr.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
   const evRow = ([id, label, ph]) => `<div class="ev"><div class="ev-h"><label class="switch"><input type="checkbox" data-check="events.${id}.on"><span class="slider"></span></label><span class="ev-t">${label}</span><button class="mini" data-evtest="${id}" type="button">▶ Test</button></div><div class="ev-b"><select data-sel="events.${id}.fx">${optsOf(S.FX_NAMES)}</select><select data-sel="events.${id}.sound">${optsOf(S.SOUND_NAMES)}</select>${ph ? `<input type="number" min="1" max="120" data-text="events.${id}.param" style="width:62px" title="${ph}"><span class="hint">${ph}</span>` : ''}<input type="text" data-text="events.${id}.text" class="ev-tx" placeholder="Banner text (optional)"></div></div>`;
-  const sec = (t, b) => `<div class="section"><h3>${t}</h3>${b}</div>`;
-  $('#controls').innerHTML = `<div class="kicker">SCHEDULIST · THEME BUILDER</div><input class="theme-name-input" id="nm">
-  <div class="btn-row"><button class="btn small" id="newB">New</button><button class="btn file-btn small">Import<input type="file" id="imp" accept=".json"></button><button class="btn primary small" id="expB">Export theme.json</button></div><br>` +
-  sec('COLORS', `<div class="two">${color('bg1', 'Background 1')}${color('bg2', 'Background 2')}${color('card', 'Card')}${color('text', 'Text')}${color('textDim', 'Text (dim)')}${color('accent', 'Accent')}${color('accent2', 'Accent 2')}</div>` +
-    `<div class="field"><label>Background style</label>${chips('background.type', [['gradient', 'Gradient'], ['solid', 'Solid'], ['image', 'Image']])}</div>${range('background.angle', 0, 360, 'Gradient angle')}` +
-    `<div class="field">${file('background.image', 'Click to choose a background image', 'image/*')}<img data-thumb="background.image" style="max-width:100%;max-height:80px;margin-top:8px;display:none;border-radius:6px"></div>${range('background.dim', 0, 80, 'Dim overlay')}`) +
-  sec('TYPE & SHAPE', `<div class="field"><label>Countdown font</label><div class="chips" data-chips="font.display"></div></div><div class="field"><label>Label font</label><div class="chips" data-chips="font.label"></div></div><div class="field"><div class="drop">Import a font (.ttf .otf .woff .woff2)<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2,font/*"></div></div><div id="fontList"></div>${range('radius', 0, 24, 'Corner radius')}`) +
+  const sec = (t, b) => `<div class="section" data-t="${t}"><h3>${t}</h3><div class="sb">${b}</div></div>`;
+  $('#controls').innerHTML = `<div class="ctop"><div class="kicker">SCHEDULIST · THEME BUILDER</div>
+  <div class="nmrow"><input class="theme-name-input" id="nm" placeholder="Theme name"><button class="icon-btn" id="undoB" title="Undo (Ctrl+Z)" disabled>↶</button><button class="icon-btn" id="redoB" title="Redo (Ctrl+Shift+Z)" disabled>↷</button></div>
+  <div class="btn-row"><button class="btn primary small" id="applyB">Apply to Schedulist</button><button class="btn small" id="closeB">Close</button><span style="flex:1"></span><button class="btn small" id="newB">New</button><button class="btn file-btn small">Import<input type="file" id="imp" accept=".json"></button><button class="btn small" id="cpB">Copy</button><button class="btn small" id="expB">Export</button></div>
+  <input class="q" id="q" placeholder="Search settings…  (try “glow”, “font”, “sound”)"><div class="nav" id="nav"></div></div>` +
+  sec('PRESETS', `<div class="pz-grid" id="presetG"></div><p class="hint" style="margin:0 0 12px">Start from a preset, then make it yours.</p>`) +
+  sec('COLORS', `<div class="two">${color('bg1', 'Background 1')}${color('bg2', 'Background 2')}${color('bg3', 'Background 3')}${color('card', 'Card')}${color('text', 'Text')}${color('textDim', 'Text (dim)')}${color('accent', 'Accent')}${color('accent2', 'Accent 2')}</div>
+    <div class="pal"><button class="mini" id="shufB">🎲 Shuffle palette</button><button class="mini" id="invB">◐ Invert</button><select id="harm"><option value="analogous">Analogous</option><option value="complementary">Complementary</option><option value="triadic">Triadic</option><option value="split">Split</option><option value="mono">Monochrome</option></select><button class="mini" id="harmB">Match Accent 2</button></div><div id="contrast"></div>`) +
+  sec('BACKGROUND', `<div class="field"><label>Style</label>${chips('background.type', [['gradient', 'Gradient'], ['solid', 'Solid'], ['image', 'Image']])}</div>
+    <div class="field"><label>Gradient shape</label>${chips('background.kind', [['linear', 'Linear'], ['radial', 'Radial'], ['conic', 'Conic']])}</div>${range('background.angle', 0, 360, 'Angle')}${sw('background.animate', 'Animated drift (linear gradients)')}
+    <div class="field">${file('background.image', 'Click to choose a background image', 'image/*')}<img data-thumb="background.image" style="max-width:100%;max-height:80px;margin-top:8px;display:none;border-radius:6px"></div>
+    <div class="field"><label>Image fit</label>${chips('background.fit', [['cover', 'Fill'], ['contain', 'Fit']])}</div>${range('background.blur', 0, 30, 'Image blur')}${range('background.dim', 0, 80, 'Dim overlay')}${sw('background.parallax', 'Parallax — image drifts with your mouse')}
+    <div class="field"><label>Texture</label>${chips('background.pattern', [['none', 'None'], ['dots', 'Dots'], ['grid', 'Grid'], ['lines', 'Lines'], ['scanlines', 'Scanlines']])}</div>${range('background.vignette', 0, 100, 'Vignette')}${range('background.grain', 0, 100, 'Film grain')}<p class="hint">The background is pinned to the screen — it stays put while you scroll.</p>`) +
+  sec('TYPE & SHAPE', `<div class="field"><label>Countdown font</label><div class="chips" data-chips="font.display"></div></div><div class="field"><label>Label font</label><div class="chips" data-chips="font.label"></div></div><div class="field"><div class="drop">Import a font (.ttf .otf .woff .woff2)<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2,font/*"></div></div><div id="fontList"></div>${range('radius', 0, 24, 'Corner radius')}<div class="field"><label>COUNTDOWN TYPOGRAPHY</label></div>${range('type.weight', 300, 900, 'Weight')}${range('type.spacing', -5, 20, 'Letter spacing')}${range('type.scale', 60, 160, 'Size (%)')}${range('type.glow', 0, 100, 'Digit glow')}`) +
+  sec('LAYOUT', `<div class="field"><label>Alignment</label>${chips('layout.align', [['center', 'Centered'], ['left', 'Left']])}</div><div class="field"><label>Progress bar style</label>${chips('layout.progress', [['bar', 'Bar'], ['segments', 'Segments'], ['glow', 'Glow'], ['hidden', 'Hidden']])}</div>${range('layout.progressH', 1, 16, 'Progress thickness')}
+    ${sw('layout.showClock', 'Show clock')}${sw('layout.showDate', 'Show date')}${sw('layout.showBrand', 'Show brand mark')}${sw('layout.showDayProgress', 'Show day progress')}${sw('layout.showUpNext', 'Show “up next” chips')}${sw('layout.showToday', 'Show today’s timetable')}`) +
   sec('PARTICLES', `${sw('particles.enabled', 'Enabled')}<div class="field">${chips('particles.type', ['none', 'snow', 'stars', 'bubbles', 'embers', 'confetti', 'fireflies', 'custom'].map((x) => [x, x[0].toUpperCase() + x.slice(1)]))}</div><div class="two">${colorP('particles.color', 'Color')}${colorP('particles.color2', 'Color 2')}</div><div class="two">${range('particles.density', 4, 150, 'Amount')}${range('particles.speed', 1, 30, 'Speed', 10)}</div>
   <div class="field"><label>CUSTOM PARTICLE — choose “Custom” above</label>${chips('particles.custom.shape', [['circle', 'Circle'], ['square', 'Square'], ['triangle', 'Triangle'], ['star', 'Star'], ['heart', 'Heart'], ['ring', 'Ring'], ['glyph', 'Emoji / text'], ['image', 'Image']])}</div>
   <div class="field"><label>Emoji or text (for “Emoji / text”)</label><input type="text" data-text="particles.custom.glyph" maxlength="4" style="width:100%"></div>
@@ -685,9 +794,47 @@ window.Schedulist.openBuilderInto = function (root, closeFn) {
   sec('TICK ANIMATION', `<div class="field"><label>Style — the preview clock ticks live</label>${chips('tick.style', [['none', 'None'], ['squash', 'Squash'], ['rotational', 'Rotational'], ['odometer', 'Odometer'], ['flipcard', 'Flip card'], ['slideup', 'Slide up'], ['slidedown', 'Slide down'], ['fade', 'Fade'], ['blur', 'Blur'], ['zoom', 'Zoom'], ['pop', 'Pop'], ['bounce', 'Bounce'], ['spin', 'Spin'], ['glitch', 'Glitch'], ['flicker', 'Flicker'], ['flipclock', 'Flip clock (realistic)']])}</div>${sw('tick.onlyChanged', 'Only animate digits that change')}`) +
   sec('EVENT EFFECTS', `<p class="hint" style="margin:0 0 10px;line-height:1.5">Visuals and sounds that fire at moments in the day. Banner text can use {time} and {n}.</p>${S.EVENTS.map(evRow).join('')}`) +
   sec('SOUNDS', `${sw('sounds.tickEnabled', 'Tick every second')}${file('sounds.tick', 'Custom tick sound (optional)', 'audio/*')}<br>${sw('sounds.classChangeEnabled', 'Class-change chime')}${file('sounds.classChange', 'Custom chime (optional)', 'audio/*')}<button class="mini" id="pc2">▶ Preview chime</button><br><br>${file('sounds.music', 'Background music loop (optional)', 'audio/*')}${range('sounds.musicVolume', 0, 100, 'Music volume', 100)}`) +
+  sec('ADVANCED', `<div class="field"><label>Custom CSS — applied on top of the theme</label><textarea class="ta" data-text="css" spellcheck="false" placeholder=".countdown { text-transform: uppercase; }"></textarea></div>
+    <div class="field"><label>Theme JSON (media is kept when you load)</label><textarea class="ta" id="jsonTa" spellcheck="false"></textarea><div class="btn-row"><button class="mini" id="jsonLoad">Load from JSON</button><button class="mini" id="jsonFill">Refresh from theme</button></div></div>`) +
   sec('SAVED IN THIS BROWSER', `<div id="gal"></div><button class="btn small" id="saveG">Save to gallery</button>`) +
-  sec('USE IT', `<p class="hint">Export, then in Schedulist: Settings → Theme → Upload theme.json.</p><button class="btn primary small" id="applyB">Apply to Schedulist</button> <button class="btn small" id="closeB">Close builder</button>`);
+  sec('USE IT', `<p class="hint">Export, then in Schedulist: Settings → Theme → Upload theme.json.</p>`);
 
+  const cl = (o) => (Array.isArray(o) ? o.map(cl) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, cl(v)])) : o);
+  let hist = [], fut = [], hlast = '', ht = 0, restoring = false, pvState = 'class', pvDev = 'desktop';
+  const secs = $$('.controls .section');
+  $('#nav').innerHTML = secs.map((x) => `<button class="nv" data-go="${x.dataset.t}">${x.dataset.t.replace(/ &.*| IN THIS.*/, '')}</button>`).join('');
+  secs.forEach((x) => { if (['EVENT EFFECTS', 'SOUNDS', 'SAVED IN THIS BROWSER', 'ADVANCED', 'USE IT', 'PARTICLES', 'TICK ANIMATION'].includes(x.dataset.t)) x.classList.add('collapsed'); });
+  $('#nav').onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; const t = secs.find((x) => x.dataset.t === b.dataset.go); if (t) { t.classList.remove('collapsed'); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  $('#controls').addEventListener('click', (e) => { const h = e.target.closest('.section > h3'); if (h) h.parentElement.classList.toggle('collapsed'); });
+  $('#q').oninput = (e) => { const q = e.target.value.trim().toLowerCase(); secs.forEach((x) => { const m = !q || x.textContent.toLowerCase().includes(q) || x.dataset.t.toLowerCase().includes(q); x.style.display = m ? '' : 'none'; if (q && m) x.classList.remove('collapsed'); }); };
+  $('#presetG').innerHTML = S.PRESETS.map((p, i) => `<button class="pz" data-preset="${i}" title="${p.name}"><span style="background:linear-gradient(135deg,${p.colors.bg1},${p.colors.bg3 || p.colors.bg2})"><i style="background:${p.colors.accent}"></i><i style="background:${p.colors.accent2}"></i></span>${p.name}</button>`).join('');
+  $('#presetG').onclick = (e) => { const b = e.target.closest('[data-preset]'); if (!b) return; const f = theme.fonts; theme = S.mergeTheme(cl(S.PRESETS[+b.dataset.preset])); theme.fonts = f; syncForm(); };
+  const h2l = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, hh = !d ? 0 : mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(hh * 60 + 360) % 360, s * 100, l * 100]; };
+  const l2h = (h, s, l) => { h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(100, s)) / 100; l = Math.max(0, Math.min(100, l)) / 100; const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return '#' + [f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, '0')).join(''); };
+  const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  function contrast() { const c = theme.colors, bd = (r) => (r >= 7 ? ['AAA', 'ok'] : r >= 4.5 ? ['AA', 'ok'] : r >= 3 ? ['AA large', 'mid'] : ['low', 'low']), a = ratio(c.text, c.bg1), b = ratio(c.accent, c.bg1), d = ratio(c.textDim, c.bg1);
+    $('#contrast').innerHTML = [['Text', a], ['Dim text', d], ['Accent', b]].map(([n, r]) => `<span class="cb ${bd(r)[1]}">${n} ${r.toFixed(1)}:1 · ${bd(r)[0]}</span>`).join(''); }
+  const rr = (a, b) => a + Math.random() * (b - a);
+  $('#shufB').onclick = () => { const H = Math.random() * 360, dark = Math.random() < .7, c = theme.colors, sat = rr(18, 45);
+    if (dark) { c.bg1 = l2h(H, sat, rr(5, 9)); c.bg2 = l2h(H + 8, sat, rr(9, 13)); c.bg3 = l2h(H + 18, sat + 5, rr(13, 20)); c.card = l2h(H, sat, rr(11, 15)); c.text = l2h(H, 20, 94); c.textDim = l2h(H, 14, 64); }
+    else { c.bg1 = l2h(H, rr(30, 55), rr(93, 97)); c.bg2 = l2h(H + 8, rr(30, 55), rr(88, 93)); c.bg3 = l2h(H + 18, rr(30, 55), rr(82, 90)); c.card = l2h(H, 40, 98); c.text = l2h(H, 35, 14); c.textDim = l2h(H, 18, 42); }
+    const ah = H + rr(140, 220); c.accent = l2h(ah, rr(70, 90), dark ? rr(56, 66) : rr(40, 52)); c.accent2 = l2h(ah + rr(40, 90), rr(55, 80), dark ? rr(58, 68) : rr(38, 50)); theme.particles.color = c.accent; theme.particles.color2 = c.accent2; syncForm(); };
+  $('#invB').onclick = () => { const c = theme.colors; ['bg1', 'bg2', 'bg3', 'card', 'text', 'textDim'].forEach((k) => { const [h, s, l] = h2l(c[k]); c[k] = l2h(h, s, Math.max(4, Math.min(96, 100 - l))); }); syncForm(); };
+  $('#harmB').onclick = () => { const c = theme.colors, [h, s, l] = h2l(c.accent), k = $('#harm').value, off = { analogous: 32, complementary: 180, triadic: 120, split: 150, mono: 0 }[k]; c.accent2 = l2h(h + off, s, k === 'mono' ? Math.min(90, l + 18) : l); theme.particles.color2 = c.accent2; theme.particles.color = c.accent; syncForm(); };
+  const upd = () => { $('#undoB').disabled = hist.length < 2; $('#redoB').disabled = !fut.length; };
+  function hsched() { if (restoring) return; clearTimeout(ht); ht = setTimeout(() => { const j = JSON.stringify(theme); if (j === hlast) return; hlast = j; hist.push(cl(theme)); if (hist.length > 60) hist.shift(); fut = []; upd(); }, 400); }
+  function restore(t) { restoring = true; theme = cl(t); syncForm(); hlast = JSON.stringify(theme); restoring = false; upd(); }
+  const undo = () => { if (hist.length < 2) return; fut.push(hist.pop()); restore(hist[hist.length - 1]); }, redo = () => { const n = fut.pop(); if (!n) return; hist.push(n); restore(n); };
+  $('#undoB').onclick = undo; $('#redoB').onclick = redo;
+  root.addEventListener('keydown', (e) => { if (!(e.ctrlKey || e.metaKey) || /TEXTAREA/.test(e.target.tagName) || e.target.type === 'text') return; const k = e.key.toLowerCase(); if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); } else if (k === 'y') { e.preventDefault(); redo(); } });
+  $('#cpB').onclick = () => { const j = JSON.stringify(theme, null, 2); (navigator.clipboard ? navigator.clipboard.writeText(j) : Promise.reject()).then(() => S.toast('Theme JSON copied ✓'), () => { $('#jsonTa').value = j; $('#jsonTa').closest('.section').classList.remove('collapsed'); S.toast('Clipboard blocked — JSON placed in Advanced'); }); };
+  $('#jsonFill').onclick = () => { $('#jsonTa').value = JSON.stringify(theme, (k, v) => (typeof v === 'string' && v.length > 300 ? '__keep__' : v), 2); };
+  $('#jsonLoad').onclick = () => { try { const j = JSON.parse($('#jsonTa').value), m = S.mergeTheme(j), keep = (a, b) => (!a || a === '__keep__' ? b : a); m.background.image = keep(m.background.image, theme.background.image); ['tick', 'classChange', 'music'].forEach((k) => { m.sounds[k] = keep(m.sounds[k], theme.sounds[k]); }); m.particles.custom.image = keep(m.particles.custom.image, theme.particles.custom.image); if (!Array.isArray(j.fonts)) m.fonts = theme.fonts; theme = m; syncForm(); S.toast('Theme loaded ✓'); } catch (e) { S.toast('That JSON could not be read'); } };
+  const PV = { class: ['NOW IN SESSION', 'Period 6 — Physics', 'left', 62], pass: ['PASSING PERIOD', 'Heading to › Period 7 — PE', 'until start', 0], after: ['SCHOOL’S OUT', 'Next class: Period 1 — Algebra II · Tuesday', 'until next class', 0] };
+  function setPv() { const v = PV[pvState]; $('.state-strip').textContent = v[0]; $('.period-name').textContent = v[1]; $('.progress-fill').style.width = v[3] + '%'; $('.preview-inner').className = 'preview-inner dev-' + pvDev;
+    $$('.seg').forEach((sg) => [...sg.children].forEach((b) => b.classList.toggle('on', b.dataset.v === (sg.dataset.seg === 'state' ? pvState : pvDev)))); S.tickAnimate($('#pc'), dhtml(), theme.tick.style, true, false); }
+  root.querySelector('.pv-bar').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.parentElement.dataset.seg === 'state') pvState = b.dataset.v; else pvDev = b.dataset.v; setPv(); setTimeout(() => ps.resize(), 380); };
   function syncForm() {
     renderFonts(); $('#nm').value = theme.name; $$('[data-text]').forEach((e) => (e.value = get(e.dataset.text) || '')); $$('[data-sel]').forEach((e) => (e.value = get(e.dataset.sel)));
     $$('[data-color],[data-hex]').forEach((e) => { const v = get(e.dataset.color || e.dataset.hex); e.value = v; });
@@ -703,7 +850,7 @@ window.Schedulist.openBuilderInto = function (root, closeFn) {
     ['display', 'label'].forEach((k) => { $(`[data-chips="font.${k}"]`).innerHTML = BASE[k].concat((theme.fonts || []).map((f) => ['custom:' + f.name, f.name])).map(([v, l]) => `<button class="chip" data-v="${v}">${l}</button>`).join(''); });
     $('#fontList').innerHTML = (theme.fonts || []).map((f, i) => `<div class="gi"><span>${f.name}</span><button data-rmfont="${i}">Remove</button></div>`).join('');
   }
-  function preview() { S.applyTheme(theme, $('.preview-pane'), { bg: $('.pv-bg'), dim: $('.pv-dim') }); const p = theme.particles; ps.setOptions({ type: p.enabled ? p.type : 'none', color: p.color, color2: p.color2, density: p.density, speed: p.speed , custom: p.custom }); if (p.enabled && p.type !== 'none') ps.start(); else ps.stop(); }
+  function preview() { S.applyTheme(theme, $('.preview-pane'), { bg: $('.pv-bg'), dim: $('.pv-dim'), base: $('.pv-base'), fx: $('.pv-fx') }); hsched(); contrast(); const p = theme.particles; ps.setOptions({ type: p.enabled ? p.type : 'none', color: p.color, color2: p.color2, density: p.density, speed: p.speed , custom: p.custom }); if (p.enabled && p.type !== 'none') ps.start(); else ps.stop(); }
   const c = $('#controls');
   c.addEventListener('input', (e) => { const t = e.target;
     if (t.id === 'nm') theme.name = t.value;
@@ -728,13 +875,13 @@ window.Schedulist.openBuilderInto = function (root, closeFn) {
   $('#applyB').onclick = () => { S.app.setTheme(JSON.parse(JSON.stringify(theme))); closeFn(); };
   $('#closeB').onclick = () => closeFn();
   $('#fontFile').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { let n = f.name.replace(/\.[^.]+$/, '').replace(/[^\w -]/g, '').trim() || 'Custom', b = n, i = 2; theme.fonts = theme.fonts || []; while (theme.fonts.some((x) => x.name === n)) n = b + ' ' + i++; theme.fonts.push({ name: n, data: r.result }); syncForm(); }; r.readAsDataURL(f); e.target.value = ''; };
-  let dsec = 1122; const dhtml = () => Math.floor(dsec / 60) + ':' + String(dsec % 60).padStart(2, '0') + '<span class="unit">left</span>';
+  let dsec = 1122; const dhtml = () => Math.floor(dsec / 60) + ':' + String(dsec % 60).padStart(2, '0') + '<span class="unit">' + PV[pvState][2] + '</span>';
   S.tickAnimate($('#pc'), dhtml(), theme.tick.style, true, false);
   const dem = setInterval(() => { if (!root.isConnected) return clearInterval(dem); dsec = dsec <= 1 ? 1122 : dsec - 1; S.tickAnimate($('#pc'), dhtml(), theme.tick.style, false, theme.tick.onlyChanged); }, 1000);
-  syncForm();
+  syncForm(); hist = [cl(theme)]; hlast = JSON.stringify(theme); setPv(); upd();
 };;
 (function () {
-  const S = window.Schedulist, TPL = "<div class=\"builder\"><div class=\"controls\" id=\"controls\"><\/div>\n<div class=\"preview-pane bg-gradient\"><div class=\"pv-bg\"><\/div><div class=\"pv-dim\"><\/div><div class=\"pv-wrap\"><canvas class=\"pv-canvas\"><\/canvas><\/div>\n<div class=\"preview-inner\"><div class=\"preview-note\">LIVE PREVIEW<\/div><div class=\"app\" style=\"min-height:0\"><div class=\"board\">\n<div class=\"state-strip\">NOW IN SESSION<\/div><div class=\"period-name\">Period 6 — Physics<\/div>\n<div class=\"countdown-wrap\"><div class=\"countdown\" id=\"pc\">18:42<span class=\"unit\">left<\/span><\/div><\/div>\n<div class=\"progress-track\"><div class=\"progress-fill\" style=\"width:62%\"><\/div><\/div>\n<div class=\"up-next\"><span class=\"label\">NEXT<\/span><span class=\"name\">Period 7 — PE at 14:30<\/span><\/div><\/div><\/div><\/div><\/div><\/div>";
+  const S = window.Schedulist, TPL = "<div class=\"builder\"><div class=\"controls\" id=\"controls\"><\/div>\n<div class=\"preview-pane bg-gradient\"><div class=\"pv-base\"><\/div><div class=\"pv-bg\"><\/div><div class=\"pv-dim\"><\/div><div class=\"pv-fx\"><\/div><div class=\"pv-wrap\"><canvas class=\"pv-canvas\"><\/canvas><\/div><div class=\"pv-bar\"><div class=\"seg\" data-seg=\"state\"><button data-v=\"class\">In class<\/button><button data-v=\"pass\">Passing<\/button><button data-v=\"after\">After school<\/button><\/div><div class=\"seg\" data-seg=\"dev\"><button data-v=\"desktop\">Desktop<\/button><button data-v=\"tablet\">Tablet<\/button><button data-v=\"phone\">Phone<\/button><\/div><\/div>\n<div class=\"preview-inner\"><div class=\"preview-note\">LIVE PREVIEW<\/div><div class=\"app\" style=\"min-height:0\"><div class=\"board\">\n<div class=\"state-strip\">NOW IN SESSION<\/div><div class=\"period-name\">Period 6 — Physics<\/div>\n<div class=\"countdown-wrap\"><div class=\"countdown\" id=\"pc\">18:42<span class=\"unit\">left<\/span><\/div><\/div>\n<div class=\"progress-track\"><div class=\"progress-fill\" style=\"width:62%\"><\/div><\/div>\n<div class=\"up-next\"><span class=\"label\">NEXT<\/span><span class=\"name\">Period 7 — PE at 14:30<\/span><\/div><\/div><\/div><\/div><\/div><\/div>";
   S.openBuilder = () => {
     if (document.getElementById('bldr')) return;
     const root = document.createElement('div'); root.id = 'bldr'; root.className = 'bldr'; root.innerHTML = TPL;
